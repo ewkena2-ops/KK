@@ -9,7 +9,7 @@ import hashlib, json, os, re, shutil, subprocess, sys, tempfile, glob, urllib.re
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJ = 'kleverkuche-site'
-FILES = ['index.html', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
+FILES = ['index.html', 'plan', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
          'favicon-512x512.png', 'apple-touch-icon.png', 'site.webmanifest', 'robots.txt', 'sitemap.xml', 'google2837aec078c12402.html']
 
 
@@ -17,23 +17,29 @@ def h(path):
     return hashlib.sha1(open(os.path.join(SITE, path), 'rb').read()).hexdigest()[:10]
 
 
+PAGES = ['index.html', 'plan/index.html']
+
+
 def stamp():
     v = {}
-    for p in ['css/site.css'] + sorted(glob.glob('js/*.js', root_dir=SITE)) + sorted(glob.glob('img/tex/*.jpg', root_dir=SITE)):
-        p = p.replace('\\', '/')
+    for p in sorted(glob.glob('css/*.css', root_dir=SITE)) + sorted(glob.glob('js/*.js', root_dir=SITE)) + sorted(glob.glob('img/tex/*.jpg', root_dir=SITE)):
+        p = p.replace(os.sep, '/')
         v[p] = h(p)
-    ix = os.path.join(SITE, 'index.html')
-    s = open(ix, encoding='utf-8').read()
-    s = re.sub(r'href="css/site\.css(\?v=[0-9a-f]+)?"', 'href="css/site.css?v=%s"' % v['css/site.css'], s)
-    s = re.sub(r'src="(js/[\w.-]+\.js)(\?v=[0-9a-f]+)?"', lambda m: 'src="%s?v=%s"' % (m.group(1), v[m.group(1)]), s)
     dyn = {k: x for k, x in v.items() if k in ('js/three.min.js', 'js/rooms-data.js', 'js/rooms3d.js') or k.startswith('img/tex/')}
     tag = '<script>window.KK_V=' + json.dumps(dyn, separators=(',', ':')) + ';</script>'
-    if 'window.KK_V=' in s:
-        s = re.sub(r'<script>window\.KK_V=.*?;</script>', lambda m: tag, s)
-    else:
-        s = s.replace('<link rel="preload" as="image"', tag + '\n<link rel="preload" as="image"', 1)
-    open(ix, 'w', encoding='utf-8', newline='\n').write(s)
-    print('stamped', len(v), 'files; css', v['css/site.css'], 'site.js', v['js/site.js'])
+    for page in PAGES:
+        ix = os.path.join(SITE, page)
+        if not os.path.exists(ix):
+            continue
+        s = open(ix, encoding='utf-8').read()
+        s = re.sub(r'(href|src)="((?:\.\./)*)((?:css|js)/[\w.-]+\.(?:css|js))(\?v=[0-9a-f]+)?"',
+                   lambda m: '%s="%s%s?v=%s"' % (m.group(1), m.group(2), m.group(3), v[m.group(3)]) if m.group(3) in v else m.group(0), s)
+        if 'window.KK_V=' in s:
+            s = re.sub(r'<script>window\.KK_V=.*?;</script>', lambda m: tag, s)
+        else:
+            s = s.replace('</head>', tag + chr(10) + '</head>', 1)
+        open(ix, 'w', encoding='utf-8', newline=chr(10)).write(s)
+    print('stamped', len(v), 'files into', len(PAGES), 'pages; site.css', v.get('css/site.css'), 'plan.js', v.get('js/plan.js'))
 
 
 def token():

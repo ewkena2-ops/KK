@@ -72,8 +72,8 @@
   var CLOTH = ['#2b3a55', '#efece6', '#c9b79c', '#7d7f82', '#1d1d20', '#5d6b4c', '#a5573e', '#46627f'];
 
   function init(root, opts) {
-    var D = window.KK_ROOMS, T = window.THREE; if (!root || !D || !T) return null;
     opts = opts || {};
+    var D = window.KK_ROOMS || { rooms: [], colours: opts.colours || [] }, T = window.THREE; if (!root || !T) return null;
     var canvas = root.querySelector('.r-canvas'), r;
     try { r = new T.WebGLRenderer({ canvas: canvas, antialias: true }); if (!r.getContext()) return null; } catch (e) { return null; }
     var small = Math.min(innerWidth, innerHeight) < 700;
@@ -102,38 +102,49 @@
     M.tv.emissiveMap = screenTex(T); M.tv.emissive = new T.Color(0x000000); M.tv.emissiveIntensity = 1;
     CLOTH.forEach(function (c, i) { M['cloth' + i] = mat(c, 0.92, 0, { envMapIntensity: 0.25 }); });
     M.led.toneMapped = false; M.glow.toneMapped = false;
+    M.F = M.A; M.C = M.B;   // a planned room's fronts and body are the two colours the visitor picks
     var floor = new T.Mesh(new T.PlaneGeometry(60, 60), mat('#ffffff', 0.72, 0, { map: floorTex(T), envMapIntensity: 0.35 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
     var wallM = mat('#e2dacb', 0.95, 0, { envMapIntensity: 0.2 });
     var UNIT = new T.BoxGeometry(1, 1, 1);
-    var COL = {}; D.colours.forEach(function (c) { COL[c[0]] = { code: c[0], hex: c[1], finish: c[2], tile: c[3] }; });
+    var COL = {}; (opts.colours || D.colours).forEach(function (c) { COL[c[0]] = { code: c[0], hex: c[1], finish: c[2], tile: c[3] }; });
     var texCache = {}, texLoader = new T.TextureLoader();
 
     // ---- rooms: built on first visit; one visible at a time
+    var RD = {}; D.rooms.forEach(function (x) { RD[x.key] = x; });
     var R = {}, cur = null, st = { night: 0, nightT: 0, yaw: -0.32, pitch: 0.14, touched: false, vis: false, t0: performance.now(), cols: {} };
     function build(rd) {
-      var g = new T.Group(), parts = [], meshes = [], lamps = [], cabBox = {}, b = rd.box;
+      var g = new T.Group(), parts = [], meshes = [], picks = [], lamps = [], cabBox = {}, b = rd.box;
       var cx = (b[0] + b[1]) / 2 * S;
       rd.parts.forEach(function (p, idx) {
         var W = Math.max((p[3] - p[0]) * S, 0.0008), H = Math.max((p[5] - p[2]) * S, 0.0008), Dp = Math.max((p[4] - p[1]) * S, 0.0008);
-        var slot = p[6] === 'A' || p[6] === 'B', m;
+        var slot = p[6] === 'A' || p[6] === 'B' || p[6] === 'F' || p[6] === 'C', m;
         if (slot) m = new T.Mesh(boardGeo(T, W, H, Dp), M[p[6]]);
         else { m = new T.Mesh(UNIT, M[p[6]] || M.body); m.scale.set(W, H, Dp); }
         var soft = p[6] === 'glass' || p[6] === 'led' || p[6] === 'glow' || p[6] === 'glasstop'; m.castShadow = !soft; m.receiveShadow = !soft;
         var home = new T.Vector3((p[0] + p[3]) / 2 * S, (p[2] + p[5]) / 2 * S, -(p[1] + p[4]) / 2 * S);
         var isFront = slot && p[8] > 0 || p[6] === 'frame' || p[6] === 'glass' || p[6] === 'handle';
+        var keep = rd.keepSigs && cab >= 0 && rd.keepSigs[rd.cabs[cab].sig];
         var cab = p[7], order = cab >= 0 ? cab : rd.cabs.length;
         var o = { m: m, mat: p[6], cab: cab, mov: p[8], movId: p[9], home: home,
-          delay: order * 0.11 + (home.y) * 0.12 + rnd(idx) * 0.22 + (isFront ? 0.45 : 0) + (cab < 0 ? 0.3 : 0) };
-        m.userData.o = o; g.add(m); parts.push(o); if (o.mov) meshes.push(m);
+          delay: keep ? -9 : (rd.keepSigs ? 0.05 : order * 0.11) + (home.y) * 0.12 + rnd(idx) * 0.22 + (isFront ? 0.45 : 0) + (cab < 0 ? 0.3 : 0) };
+        m.userData.o = o; g.add(m); parts.push(o); if (o.mov) meshes.push(m); if (cab >= 0) picks.push(m);
         if (p[6] === 'led') { var L = new T.PointLight(0xffc27a, 0, 2.8, 2); L.position.copy(home).add(new T.Vector3(0, -0.12, 0.25)); g.add(L); lamps.push(L); }
       });
-      var wz = -(b[3] + 2) * S, ww = (b[1] - b[0]) * S + 6;
-      var wall = new T.Mesh(new T.PlaneGeometry(ww, 8), wallM); wall.position.set(cx, 4, wz); wall.receiveShadow = true; g.add(wall);
-      var doors = rd.doors.map(function (d) { return { hx: d[0] * S, sign: d[1], hz: -d[3] * S + 0.018, v: 0, t: 0, blk: d[4] || [] }; });
-      var drawers = rd.drawers.map(function (d) { return { slide: d[1] * S, v: 0, t: 0 }; });
+      if (rd.wallSegs) {   // a planned room: one wall behind each run, facing into the room (unseen from outside)
+        rd.wallSegs.forEach(function (w) {
+          var pl = new T.Mesh(new T.PlaneGeometry(w.len * S + (w.nz ? 1.2 : 0.02), 6), wallM);
+          pl.position.set((w.x0 + w.x1) / 2 * S, 3, (w.z0 + w.z1) / 2 * S); pl.rotation.y = Math.atan2(w.nx, w.nz); pl.receiveShadow = true; g.add(pl);
+        });
+      } else {
+        var wz = -(b[3] + 2) * S, ww = (b[1] - b[0]) * S + 6;
+        var wall = new T.Mesh(new T.PlaneGeometry(ww, 8), wallM); wall.position.set(cx, 4, wz); wall.receiveShadow = true; g.add(wall);
+      }
+      var doors = rd.doors.map(function (d) { return Array.isArray(d) ? { hx: d[0] * S, sign: d[1], hz: -d[3] * S + 0.018, v: 0, t: 0, blk: d[4] || [] }
+                                                              : { hx: d.hx * S, sign: d.sign, hz: d.hz * S, v: 0, t: 0, blk: d.blk || [] }; });
+      var drawers = rd.drawers.map(function (d) { return Array.isArray(d) ? { slide: d[1] * S, nx: 0, nz: 1, v: 0, t: 0 } : { slide: d.slide * S, nx: d.nx, nz: d.nz, v: 0, t: 0 }; });
       var w = (b[1] - b[0]) * S, h = (b[5] - b[4]) * S, front = -b[2] * S;
       g.visible = false; scene.add(g);
-      return { d: rd, g: g, parts: parts, meshes: meshes, lamps: lamps, doors: doors, drawers: drawers, cx: cx, w: w, h: h, front: front,
+      return { d: rd, g: g, parts: parts, meshes: meshes, picks: picks, lamps: lamps, doors: doors, drawers: drawers, cx: cx, w: w, h: h, front: front,
         maxDelay: parts.reduce(function (a, o) { return Math.max(a, o.delay); }, 0), born: 0, gone: 0 };
     }
     function frameRoom(rm) {   // shadow camera around the room
@@ -156,19 +167,19 @@
       m.roughness = f[0]; m.clearcoat = f[1]; m._env0 = f[2]; m.needsUpdate = true;
     }
     function setColour(slot, code) {
-      if (!cur || !COL[code]) return; st.cols[cur.d.key] = st.cols[cur.d.key] || DEFAULTS[cur.d.key].slice();
+      if (!cur || !COL[code]) return; st.cols[cur.d.key] = st.cols[cur.d.key] || (DEFAULTS[cur.d.key] || opts.defaults || ['KKSM-06', 'KKMDF-000']).slice();
       st.cols[cur.d.key][slot === 'A' ? 0 : 1] = code; paint(slot, code); cur.rip = 0; emit();
     }
     function emit() { if (opts.onChange) opts.onChange(api.current()); }
 
     // ---- switching rooms: the old one sinks away, the new one assembles board by board
     function show(k, instant) {
-      var rd = null; D.rooms.forEach(function (x) { if (x.key === k) rd = x; }); if (!rd) return;
+      var rd = RD[k]; if (!rd) return;
       if (cur && cur.d.key === k) return;
       var old = cur; if (old) old.gone = performance.now();
       cur = R[k] || (R[k] = build(rd)); cur.g.visible = true; cur.gone = 0; cur.born = instant ? -1e9 : performance.now() + (old ? 380 : 0);
       cur.doors.forEach(function (d) { d.t = d.v = 0; }); cur.drawers.forEach(function (d) { d.t = d.v = 0; });
-      var cs = st.cols[k] || (st.cols[k] = DEFAULTS[k].slice()); paint('A', cs[0]); paint('B', cs[1]);
+      var cs = st.cols[k] || (st.cols[k] = (DEFAULTS[k] || opts.defaults || ['KKSM-06', 'KKMDF-000']).slice()); paint('A', cs[0]); paint('B', cs[1]);
       frameRoom(cur); st.touched = false; st.yaw = k === 'closet' ? -0.22 : -0.32; st.pitch = k === 'closet' ? 0.2 : 0.14;
       Array.prototype.forEach.call(root.querySelectorAll('[data-room]'), function (b) { b.classList.toggle('on', b.dataset.room === k); });
       var ob = root.querySelector('#rOpen'); if (ob) { ob.classList.remove('on'); ob.textContent = 'Open all'; }
@@ -205,7 +216,7 @@
           if (o.mov === 1) {
             var d = rm.doors[o.movId], an = d.v * 1.45 * d.sign;
             if (Math.abs(an) > 0.001) { q.setFromAxisAngle(AY, an); V.set(p.x - d.hx, 0, p.z - d.hz).applyQuaternion(q); m.position.set(x + (d.hx + V.x - p.x), y, z + (d.hz + V.z - p.z)); m.quaternion.copy(q); return; }
-          } else if (o.mov === 2) z += rm.drawers[o.movId].v * rm.drawers[o.movId].slide;
+          } else if (o.mov === 2) { var dw = rm.drawers[o.movId]; x += dw.v * dw.slide * dw.nx; z += dw.v * dw.slide * dw.nz; }
           m.position.set(x, y, z); m.quaternion.copy(ID);
         });
         rm.lamps.forEach(function (L) { L.intensity = 3 * n; });
@@ -229,19 +240,34 @@
       r.render(scene, cam);
     }
     function size() { var w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.fov = cam.aspect < 1 ? 42 : 32; cam.updateProjectionMatrix(); }
-    function loop(now) { requestAnimationFrame(loop); if (st.vis) frame(now); }
+    // A STILL ROOM IS NOT REDRAWN 60 TIMES A SECOND (phones, batteries): every frame while anything moves (a door,
+    // a drawer, the room assembling, the light changing, the camera gliding, a finger on it), else one in three.
+    var tick = 0;
+    function busy(now) {
+      if (down || Math.abs(st.nightT - st.night) > 0.002) return true;
+      var rm = cur; if (!rm) return false;
+      if ((now - rm.born) / 1000 < rm.maxDelay + 1) return true;
+      if (rm.rip !== undefined && rm.rip < 2) return true;
+      for (var i = 0; i < rm.doors.length; i++) if (Math.abs(rm.doors[i].t - rm.doors[i].v) > 0.002) return true;
+      for (var j = 0; j < rm.drawers.length; j++) if (Math.abs(rm.drawers[j].t - rm.drawers[j].v) > 0.002) return true;
+      return st.touched && camP.distanceTo(V) > 0.004;   // the idle sway alone is drawn at a third of the frames
+    }
+    function loop(now) { requestAnimationFrame(loop); if (!st.vis) return; tick++; if (busy(now) || tick % 3 === 0) frame(now); }
 
     // drag = turn, a tap on a door / drawer = open or close it
     var down = null, ray = new T.Raycaster(), ndc = new T.Vector2();
     canvas.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: 0 }; try { canvas.setPointerCapture(e.pointerId); } catch (x) {} });
     canvas.addEventListener('pointermove', function (e) {
       if (!down) return; var dx = e.clientX - down.lx, dy = e.clientY - down.ly; down.lx = e.clientX; down.ly = e.clientY; down.moved += Math.abs(dx) + Math.abs(dy);
-      if (down.moved > 6) { st.touched = true; st.yaw = clamp(st.yaw - dx * 0.006, -1.05, 1.05); st.pitch = clamp(st.pitch + dy * 0.004, 0.04, 0.6); }
+      if (down.moved > 6) { var lim = cur && cur.d.plan ? 1.3 : 1.05; st.touched = true; st.yaw = clamp(st.yaw - dx * 0.006, -lim, lim); st.pitch = clamp(st.pitch + dy * 0.004, 0.04, 0.6); }
     });
     function up(e) {
       if (!down) return; var tap = down.moved <= 6; down = null; if (!tap || !cur) return;
       var b = canvas.getBoundingClientRect(); ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(ndc, cam);
-      var hit = ray.intersectObjects(cur.meshes, false)[0]; if (!hit) return; var o = hit.object.userData.o; st.touched = true;
+      var hit = ray.intersectObjects(cur.d.plan ? cur.picks : cur.meshes, false)[0];
+      if (!hit) { if (opts.onPick) opts.onPick(-1); return; }
+      var o = hit.object.userData.o; st.touched = true;
+      if (opts.onPick) opts.onPick(o.cab);
       // a door beside a drawer unit and those drawers are never open together: opening one closes the other
       if (o.mov === 1) { var dd = cur.doors[o.movId]; dd.t = dd.t ? 0 : 1; if (dd.t) dd.blk.forEach(function (k) { cur.drawers[k].t = 0; }); }
       else if (o.mov === 2) { var rr = cur.drawers[o.movId]; rr.t = rr.t ? 0 : 1; if (rr.t) cur.doors.forEach(function (x) { if (x.blk.indexOf(o.movId) >= 0) x.t = 0; }); }
@@ -255,8 +281,39 @@
     }, { rootMargin: '80px' }).observe(canvas); else st.vis = true;
     addEventListener('resize', size);
 
+    // A PLANNED ROOM (the plan page): built from the visitor's answers, rebuilt on every change. Cabinets that were
+    // already there stay put; only new ones drop in. The camera keeps its angle while the same room is edited.
+    function dispose(rm) {
+      scene.remove(rm.g);
+      rm.g.traverse(function (o) { if (o.geometry && o.geometry !== UNIT) o.geometry.dispose(); });
+    }
+    function load(rd) {
+      var old = R[rd.key], same = cur && cur.d.key === rd.key;
+      if (old) {
+        rd.keepSigs = {}; old.d.cabs.forEach(function (c) { if (c.sig) rd.keepSigs[c.sig] = 1; });
+        dispose(old); delete R[rd.key];
+      }
+      RD[rd.key] = rd;
+      if (same) {
+        var keepView = { yaw: st.yaw, pitch: st.pitch, touched: st.touched };
+        cur = null; show(rd.key); cur.born = performance.now(); cur.seen = true;
+        st.yaw = keepView.yaw; st.pitch = keepView.pitch; st.touched = keepView.touched;
+      } else { show(rd.key); if (cur) { cur.born = performance.now(); cur.seen = st.vis; } }
+    }
+    // the cabinet the visitor picked: a gold frame round all its parts
+    var selBox = null;
+    function select(ci) {
+      if (selBox) { scene.remove(selBox); selBox.geometry.dispose(); selBox = null; }
+      if (!cur || ci < 0) return;
+      var bb = new T.Box3();
+      cur.parts.forEach(function (o) { if (o.cab === ci && o.m.visible) { o.m.updateMatrixWorld(); bb.expandByObject(o.m); } });
+      if (bb.isEmpty()) return;
+      bb.expandByScalar(0.012);
+      selBox = new T.Box3Helper(bb, new T.Color(0xc9a24a)); selBox.material.depthTest = false; selBox.renderOrder = 9; scene.add(selBox);
+    }
     var api = {
-      show: show, setColour: setColour, night: setNight, openAll: openAll, state: st, finishName: FINISH_NAME, colours: COL,
+      select: select,
+      show: show, load: load, setColour: setColour, night: setNight, openAll: openAll, state: st, finishName: FINISH_NAME, colours: COL,
       current: function () { if (!cur) return null; var cs = st.cols[cur.d.key]; return { room: cur.d.key, roomName: cur.d.name, A: cs[0], B: cs[1] }; },
       room: function () { return cur; },
       // test hook: where a part's centre is on the screen (CSS px), so a test can read its colour from a screenshot

@@ -92,7 +92,9 @@
   });
   function sync(cur) {
     if (!cur || !api) return; var t = TEXT[cur.room];
-    $('#rName').textContent = t[0]; $('#rText').textContent = t[1]; $('#lblA').textContent = t[2]; $('#lblB').textContent = t[3]; $('#bookRoomName').textContent = t[4];
+    $('#rName').textContent = t[0]; $('#rText').textContent = t[1]; $('#lblA').textContent = t[2]; $('#lblB').textContent = t[3]; $('#planRoomName').textContent = t[4];
+    var PLAN_ROOM = { kitchen: 'kitchen', wardrobe: 'wardrobe', closet: 'closet', tv: 'tv' };
+    $('#planOwn').href = 'plan/#room=' + PLAN_ROOM[cur.room];
     ['A', 'B'].forEach(function (s) { var code = cur[s]; $('#code' + s).textContent = code + ' · ' + api.finishName[api.colours[code].finish]; swStyle($('#sw' + s), code); });
     var mine = cur[slot]; $$('#swatches button').forEach(function (b) { b.classList.toggle('on', b.dataset.code === mine); });
   }
@@ -111,8 +113,9 @@
     $('#fCols').value = t[0] + ': ' + t[2].toLowerCase() + ' ' + cur.A + ', ' + t[3].toLowerCase() + ' ' + cur.B;
   });
 
-  // ---------- booking: to the shop's Google Sheet (same fields the sheet already has)
-  var SHEET = 'https://script.google.com/macros/s/AKfycbyJ5Twc9xYOtDOdfBPf3c3jwdcAk2h5EMlfr8VYDFJKrByXblOTN3cq7JIKVEpjJ84t/exec';
+  // ---------- booking: to the Klever server, which makes it a lead in the Telegram bot (the shop's Google Sheet when
+  // the bot cannot be reached) -- the same road as the 3D planner's estimate
+  var API = 'https://kk-license.ewkena2.workers.dev';
   var form = $('#bookForm'), status = $('#fStatus');
   function say(t, cls) { status.textContent = t; status.className = 'status' + (cls ? ' ' + cls : ''); }
   form.addEventListener('submit', function (e) {
@@ -122,13 +125,20 @@
     if (phone.replace(/\D/g, '').length < 9) { say('Please write a phone number we can call (for example 0911 234 567).', 'err'); $('#fPhone').focus(); return; }
     if (!area) { say('Please choose the sub-city.', 'err'); $('#fArea').focus(); return; }
     var rooms = f.getAll('rooms').join(', '), cols = (f.get('colours') || '').trim();
-    var payload = { name: name, email: '', phone: phone, interest: rooms + (cols ? ' | colours: ' + cols : ''), message: (f.get('message') || '').trim(),
-      budget: area, source: 'kleverkuche.com', sent: new Date().toISOString() };
+    var payload = { name: name, phone: phone, area: area, rooms: f.getAll('rooms'), colours: cols, message: (f.get('message') || '').trim(),
+      lang: document.documentElement.lang || 'en', link: location.href.split('#')[0] };
     var btn = form.querySelector('[type=submit]'); btn.disabled = true; say('Sending…');
-    // no-cors: the sheet cannot answer the page, so "sent" means it left this phone. A network failure is told plainly.
-    fetch(SHEET, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
-      .then(function () { say('Thank you, ' + name.split(' ')[0] + '. Your request was sent. We will call you on ' + phone + ' to agree the day.', 'ok'); form.reset(); })
-      .catch(function () { say('It did not send: the connection failed. Please call 0963 999 992 or write to us on Telegram @Klever_Kuche.', 'err'); })
+    fetch(API + '/v1/site/lead', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) { throw new Error(j.error || 'failed'); } return j; }); })
+      .then(function (j) {
+        say('Thank you, ' + name.split(' ')[0] + '. ' + (j.lead ? 'Your request number is ' + j.lead + '. ' : 'We have your request. ') + 'We will call you on ' + phone + ' to agree the day.', 'ok');
+        form.reset();
+      })
+      .catch(function (err) {
+        say(/limit/.test(err.message) ? 'We already have your requests for today. Please call 0963 999 992.'
+          : /phone|name|area/.test(err.message) ? 'Please check your name, phone and sub-city.'
+          : 'It did not send: the connection failed. Please call 0963 999 992 or write to us on Telegram @Klever_Kuche.', 'err');
+      })
       .then(function () { btn.disabled = false; });
   });
 
