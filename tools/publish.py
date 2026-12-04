@@ -1,0 +1,110 @@
+# kleverkuche.com publisher (Cloudflare Pages, served from Addis).
+#   python tools/publish.py stamp                 version every css / js / tile link (?v=<hash>), nothing sent
+#   python tools/publish.py deploy [--branch B]   stamp, copy ONLY the site's files to a temp folder, deploy with wrangler
+#   python tools/publish.py show                  the project, its domains and their state
+#   python tools/publish.py domain <host>         add a custom domain to the project
+# Credentials: wrangler's own saved login on this PC (run `node <wrangler.js> whoami` once to refresh it).
+# Nothing secret is kept in this file: the repo is public.
+import hashlib, json, os, re, shutil, subprocess, sys, tempfile, glob, urllib.request, urllib.error
+
+SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJ = 'kleverkuche-site'
+FILES = ['index.html', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
+         'favicon-512x512.png', 'apple-touch-icon.png', 'site.webmanifest', 'robots.txt', 'sitemap.xml', 'google2837aec078c12402.html']
+
+
+def h(path):
+    return hashlib.sha1(open(os.path.join(SITE, path), 'rb').read()).hexdigest()[:10]
+
+
+def stamp():
+    v = {}
+    for p in ['css/site.css'] + sorted(glob.glob('js/*.js', root_dir=SITE)) + sorted(glob.glob('img/tex/*.jpg', root_dir=SITE)):
+        p = p.replace('\\', '/')
+        v[p] = h(p)
+    ix = os.path.join(SITE, 'index.html')
+    s = open(ix, encoding='utf-8').read()
+    s = re.sub(r'href="css/site\.css(\?v=[0-9a-f]+)?"', 'href="css/site.css?v=%s"' % v['css/site.css'], s)
+    s = re.sub(r'src="(js/[\w.-]+\.js)(\?v=[0-9a-f]+)?"', lambda m: 'src="%s?v=%s"' % (m.group(1), v[m.group(1)]), s)
+    dyn = {k: x for k, x in v.items() if k in ('js/three.min.js', 'js/rooms-data.js', 'js/rooms3d.js') or k.startswith('img/tex/')}
+    tag = '<script>window.KK_V=' + json.dumps(dyn, separators=(',', ':')) + ';</script>'
+    if 'window.KK_V=' in s:
+        s = re.sub(r'<script>window\.KK_V=.*?;</script>', lambda m: tag, s)
+    else:
+        s = s.replace('<link rel="preload" as="image"', tag + '\n<link rel="preload" as="image"', 1)
+    open(ix, 'w', encoding='utf-8', newline='\n').write(s)
+    print('stamped', len(v), 'files; css', v['css/site.css'], 'site.js', v['js/site.js'])
+
+
+def token():
+    cfg = open(os.path.join(os.environ['APPDATA'], 'xdg.config', '.wrangler', 'config', 'default.toml'), encoding='utf-8').read()
+    return re.search(r'oauth_token\s*=\s*"([^"]+)"', cfg).group(1)
+
+
+def call(method, path, body=None):
+    req = urllib.request.Request('https://api.cloudflare.com/client/v4' + path, method=method,
+                                 data=None if body is None else json.dumps(body).encode(),
+                                 headers={'Authorization': 'Bearer ' + token(), 'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return json.loads(e.read() or b'{}')
+
+
+def account():
+    r = call('GET', '/accounts')
+    return r['result'][0]['id']
+
+
+def wrangler():
+    hits = glob.glob(os.path.join(os.environ['LOCALAPPDATA'], 'npm-cache', '_npx', '*', 'node_modules', 'wrangler', 'bin', 'wrangler.js'))
+    if not hits:
+        sys.exit('wrangler not found: run  npx wrangler --version  once')
+    return hits[0]
+
+
+def deploy(branch):
+    stamp()
+    acc = account()
+    p = call('GET', f'/accounts/{acc}/pages/projects/{PROJ}')
+    if not p.get('success'):   # created by the API: wrangler 4.145 'pages project create' turns into a Workers setup
+        r = call('POST', f'/accounts/{acc}/pages/projects', {'name': PROJ, 'production_branch': 'main'})
+        print('project created:', r.get('success'), (r.get('result') or {}).get('subdomain'), r.get('errors'))
+    out = tempfile.mkdtemp(prefix='kk-site-')
+    for f in FILES:
+        src = os.path.join(SITE, f)
+        if os.path.isdir(src):
+            shutil.copytree(src, os.path.join(out, f))
+        elif os.path.exists(src):
+            shutil.copy2(src, out)
+    n = sum(len(fs) for _, _, fs in os.walk(out))
+    mb = sum(os.path.getsize(os.path.join(d, x)) for d, _, fs in os.walk(out) for x in fs) / 1e6
+    print(f'deploying {n} files, {mb:.1f} MB, branch {branch}')
+    # run from the temp folder's parent: a wrangler.toml / wrangler.jsonc in the cwd would turn this into a Workers deploy
+    r = subprocess.run(['node', wrangler(), 'pages', 'deploy', out, '--project-name', PROJ, '--branch', branch, '--commit-dirty=true'],
+                       cwd=os.path.dirname(out), capture_output=True, text=True, encoding='utf-8', errors='replace')
+    print((r.stdout + r.stderr)[-1500:])
+    shutil.rmtree(out, ignore_errors=True)
+    return r.returncode
+
+
+if __name__ == '__main__':
+    cmd = sys.argv[1] if len(sys.argv) > 1 else ''
+    if cmd == 'stamp':
+        stamp()
+    elif cmd == 'deploy':
+        b = sys.argv[sys.argv.index('--branch') + 1] if '--branch' in sys.argv else 'main'
+        sys.exit(deploy(b))
+    elif cmd == 'show':
+        acc = account()
+        p = call('GET', f'/accounts/{acc}/pages/projects/{PROJ}')
+        print('project', (p.get('result') or {}).get('subdomain'), (p.get('result') or {}).get('domains'), p.get('errors'))
+        for d in call('GET', f'/accounts/{acc}/pages/projects/{PROJ}/domains').get('result') or []:
+            print('domain', d.get('name'), d.get('status'), (d.get('validation_data') or {}).get('status'), (d.get('verification_data') or {}).get('status'))
+    elif cmd == 'domain':
+        acc = account()
+        r = call('POST', f'/accounts/{acc}/pages/projects/{PROJ}/domains', {'name': sys.argv[2]})
+        print('domain', r.get('success'), json.dumps(r.get('result') or {})[:400], r.get('errors'))
+    else:
+        print(__doc__ or open(__file__, encoding='utf-8').read().split('\nimport')[0])
