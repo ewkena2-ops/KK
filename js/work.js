@@ -1,0 +1,105 @@
+/* kleverkuche.com "Real Klever rooms": the owner's picked jobs (work/jobs.json, work/job-<n>.json: real phone-page
+   3D with the names and money taken out by tools/build_work.py), each opened full-screen with the phone pages' own
+   engine (js/story3d.js, KKStory3D.live). One room at a time: the previous one's WebGL is handed back first.
+   #job-<n> opens a room from a link; #shoot-<n> = the same, still, no bar (for the card pictures). */
+(function () {
+  'use strict';
+  var V = window.KK_V || {};
+  function ver(p) { return '../' + p + (V[p] ? '?v=' + V[p] : ''); }
+  function $(s) { return document.querySelector(s); }
+  var AM = document.documentElement.lang === 'am';
+  var jobs = [], api = null, at = -1, libs = null, token = 0;
+  var reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var viewer = $('#viewer'), stage = $('#vstage');
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function words(j) { return (AM ? j.cap_am : j.cap) || j.cap; }
+  function sub(j) { return AM ? j.cabs + ' ካቢኔቶች · እውነተኛ የክሌቨር ስራ' : j.cabs + ' cabinets · a real Klever order'; }
+
+  function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); }); }
+  function engine() {
+    if (!libs) { libs = loadScript(ver('js/three.min.js')).then(function () { return loadScript(ver('js/story3d.js')); }); }
+    return libs;
+  }
+  function free() {
+    if (!api) return;
+    try { api.visible(false); } catch (e) {}
+    var c = api.canvas;
+    try { var gl = c.getContext('webgl') || c.getContext('experimental-webgl'); var x = gl && gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) {}
+    while (stage.firstChild) stage.removeChild(stage.firstChild);
+    api = null;
+  }
+  function label() {
+    var b = $('#vOpen');
+    if (!api) { b.hidden = true; return; }
+    var c = api.opens, o = api.isOpen();
+    b.hidden = !(c.doors || c.drawers);
+    b.textContent = o ? (AM ? 'ዝጋ' : 'Close them') : (c.doors ? (AM ? 'በሮቹን ክፈት' : 'Open the doors') : (AM ? 'መሳቢያዎቹን ክፈት' : 'Open the drawers'));
+    b.classList.toggle('on', o);
+  }
+  function show(i, still) {
+    if (!jobs.length) return;
+    i = (i + jobs.length) % jobs.length;
+    var j = jobs[i], my = ++token;
+    at = i; free();
+    viewer.hidden = false; document.documentElement.style.overflow = 'hidden';
+    viewer.classList.toggle('shoot', !!still);
+    $('#vCap').textContent = words(j); $('#vSub').textContent = sub(j); $('#vLoad').hidden = false; $('#vOpen').hidden = true;
+    try { history.replaceState(null, '', '#' + (still ? 'shoot-' : 'job-') + j.n); } catch (e) {}
+    Promise.all([engine(), fetch(ver('work/' + j.file)).then(function (r) { return r.json(); })]).then(function (got) {
+      if (my !== token || !window.KKStory3D) return;
+      var data = got[1];
+      window.KKStory3D.live({ data: data, reduced: reduced || !!still, bg: '#f9f3f1', onTick: function () {},
+        onIntro: function () { if (api && my === token) { if (j.best >= 0) { api.view(j.best); mark(j.best); } api.sway(!still && j.best < 0); label(); window.__work = { ready: true, n: j.n }; } },
+        onUser: function () { var h = $('#vHint'); if (h) h.style.opacity = 0; },
+        onLost: function () { free(); $('#vLoad').hidden = false; $('#vLoad').textContent = AM ? '3D በዚህ ስልክ አይሰራም' : 'The 3D does not run on this device.'; }
+      }, function (a) {
+        if (my !== token) { return; }
+        if (!a) { $('#vLoad').textContent = AM ? '3D በዚህ ስልክ አይሰራም' : 'The 3D does not run on this device.'; return; }
+        api = a; $('#vLoad').hidden = true;
+        api.attach(stage, '#f9f3f1'); api.visible(true); api.view(-1, true);
+        parts(j);
+        if (reduced || still) { api.skip(); api.view(j.best, true); mark(j.best); label(); window.__work = { ready: true, n: j.n }; } else { api.intro(); }
+      });
+    }).catch(function () { $('#vLoad').textContent = AM ? 'አልተከፈተም። እንደገና ይሞክሩ።' : 'It did not open. Please try again.'; });
+  }
+  // a job of several rooms: All + Room 1..n, the engine's own views (a room framed alone, the others as ghosts)
+  function parts(j) {
+    var box = $('#vParts'); box.innerHTML = '';
+    if (!(j.parts > 1)) return;
+    var b = [[-1, AM ? 'ሁሉም' : 'All']];
+    for (var i = 0; i < j.parts; i++) b.push([i, (AM ? 'ክፍል ' : 'Room ') + (i + 1)]);
+    box.innerHTML = b.map(function (x) { return '<button data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('');
+    Array.prototype.forEach.call(box.querySelectorAll('button'), function (el) {
+      el.addEventListener('click', function () { if (!api) return; if (api.building()) api.skip(); var v = +el.dataset.v; api.view(v); api.sway(v < 0); mark(v); });
+    });
+  }
+  function mark(v) { Array.prototype.forEach.call(document.querySelectorAll('#vParts button'), function (el) { el.classList.toggle('on', +el.dataset.v === v); }); }
+  function close() {
+    token++; free(); viewer.hidden = true; document.documentElement.style.overflow = '';
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  }
+  $('#vX').addEventListener('click', close);
+  $('#vPrev').addEventListener('click', function () { show(at - 1); });
+  $('#vNext').addEventListener('click', function () { show(at + 1); });
+  $('#vOpen').addEventListener('click', function () { if (!api) return; api.open(!api.isOpen()); label(); });
+  addEventListener('keydown', function (e) {
+    if (viewer.hidden) return;
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') show(at + 1); else if (e.key === 'ArrowLeft') show(at - 1);
+  });
+
+  fetch(ver('work/jobs.json')).then(function (r) { return r.json(); }).then(function (list) {
+    jobs = list;
+    $('#grid').innerHTML = jobs.map(function (j, i) {
+      return '<button class="job" data-i="' + i + '" aria-label="' + esc(words(j)) + ': open in 3D">' +
+        '<img src="' + ver('work/job-' + j.n + '.jpg') + '" alt="" loading="' + (i < 3 ? 'eager' : 'lazy') + '" onerror="this.style.visibility=\'hidden\'">' +
+        '<span class="play">' + (AM ? 'በ3D ክፈት' : 'Open in 3D') + '</span>' +
+        '<span class="jt"><span>' + esc(sub(j)) + '</span><b>' + esc(words(j)) + '</b></span></button>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.job'), function (b) { b.addEventListener('click', function () { show(+b.dataset.i); }); });
+    var m = /#(job|shoot)-(\d+)/.exec(location.hash);
+    if (m) { for (var i = 0; i < jobs.length; i++) { if (jobs[i].n === +m[2]) { show(i, m[1] === 'shoot'); break; } } }
+  });
+
+  var nav = $('#nav'), burger = document.querySelector('.burger');
+  burger.addEventListener('click', function () { var o = !nav.classList.contains('open'); nav.classList.toggle('open', o); burger.setAttribute('aria-expanded', String(o)); });
+})();

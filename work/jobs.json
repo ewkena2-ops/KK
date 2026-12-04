@@ -1,0 +1,68 @@
+[
+ {
+  "n": 1,
+  "file": "job-1.json",
+  "cap": "U-shaped kitchen with tall units",
+  "cap_am": "ዩ ቅርጽ ኩሽና ከረጃጅም ካቢኔቶች ጋር",
+  "kind": "kitchen",
+  "cabs": 25,
+  "kb": 157,
+  "parts": 1,
+  "best": -1
+ },
+ {
+  "n": 2,
+  "file": "job-2.json",
+  "cap": "Kitchen with an island and a fridge wall",
+  "cap_am": "ደሴት ያለው ኩሽና እና የፍሪጅ ግድግዳ",
+  "kind": "kitchen",
+  "cabs": 37,
+  "kb": 664,
+  "parts": 1,
+  "best": -1
+ },
+ {
+  "n": 3,
+  "file": "job-3.json",
+  "cap": "L-shaped kitchen and a wardrobe",
+  "cap_am": "ኤል ቅርጽ ኩሽና እና ቁም ሳጥን",
+  "kind": "kitchen",
+  "cabs": 28,
+  "kb": 643,
+  "parts": 2,
+  "best": 0
+ },
+ {
+  "n": 4,
+  "file": "job-4.json",
+  "cap": "Wardrobes for a family home",
+  "cap_am": "ለቤተሰብ ቤት የልብስ ቁም ሳጥኖች",
+  "kind": "wardrobe",
+  "cabs": 37,
+  "kb": 672,
+  "parts": 4,
+  "best": 2
+ },
+ {
+  "n": 5,
+  "file": "job-5.json",
+  "cap": "Kitchen with an island, glass wall units and wardrobes",
+  "cap_am": "ደሴት ያለው ኩሽና፣ የመስታወት ካቢኔቶች እና ቁም ሳጥኖች",
+  "kind": "kitchen",
+  "cabs": 64,
+  "kb": 886,
+  "parts": 3,
+  "best": 0
+ },
+ {
+  "n": 6,
+  "file": "job-6.json",
+  "cap": "A whole home: kitchen, wardrobes, storage",
+  "cap_am": "ሙሉ ቤት፦ ኩሽና፣ ቁም ሳጥኖች፣ ማከማቻ",
+  "kind": "home",
+  "cabs": 60,
+  "kb": 889,
+  "parts": 4,
+  "best": 1
+ }
+]

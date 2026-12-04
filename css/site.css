@@ -175,6 +175,18 @@ button{cursor:pointer;background:none;border:0}
 .also span{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
 @media (max-width:900px){.make .head{grid-template-columns:1fr}.c1,.c2,.c3,.c4,.c5,.c6{grid-column:span 12;height:min(118vw,560px)}.c6{height:min(90vw,460px)}}
 
+/* ---------- real rooms (home strip) ---------- */
+.real{padding:clamp(70px,9vw,130px) 0;background:var(--paper2);overflow:hidden}
+.rh{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:40px}
+.rtrack{display:flex;gap:clamp(14px,1.6vw,22px);overflow-x:auto;padding:4px var(--pad) 18px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#b9ad9a transparent}
+.rj{flex:none;width:min(420px,78vw);border-radius:var(--r);overflow:hidden;background:#fff;scroll-snap-align:start;box-shadow:0 10px 30px rgba(14,12,10,.08);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.rj:hover{transform:translateY(-6px)}
+.rj img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.rj span{display:grid;gap:2px;padding:14px 16px 16px}
+.rj b{font:500 19px/1.2 var(--serif)}
+.rj small{font-size:13px;color:var(--mute)}
+@media (max-width:900px){.rh{grid-template-columns:1fr}}
+
 /* ---------- details film ---------- */
 .detail{position:relative;background:var(--ink);color:var(--cream);overflow:hidden}
 .detail .row{display:grid;grid-template-columns:1fr 1fr;min-height:min(92vh,900px)}

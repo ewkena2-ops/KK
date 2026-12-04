@@ -9,7 +9,7 @@ import hashlib, json, os, re, shutil, subprocess, sys, tempfile, glob, urllib.re
 
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJ = 'kleverkuche-site'
-FILES = ['index.html', 'plan', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
+FILES = ['index.html', 'plan', 'work', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
          'favicon-512x512.png', 'apple-touch-icon.png', 'site.webmanifest', 'robots.txt', 'sitemap.xml', 'google2837aec078c12402.html']
 
 
@@ -17,7 +17,7 @@ def h(path):
     return hashlib.sha1(open(os.path.join(SITE, path), 'rb').read()).hexdigest()[:10]
 
 
-PAGES = ['index.html', 'plan/index.html']
+PAGES = ['index.html', 'plan/index.html', 'work/index.html']
 
 
 def stamp():
