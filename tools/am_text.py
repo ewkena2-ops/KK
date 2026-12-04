@@ -195,6 +195,22 @@ PAGES = {
         'የስራ ጠረጴዛው (ወርክቶፕ) ለገጽታ ብቻ ነው የሚታየው፤ በጉብኝቱ ይመረጣል፣ በግምታዊ ዋጋው ውስጥ የለም። እውነተኛው ዋጋ ከለካን በኋላ ያለው ፕሮፎርማ ነው።',
     'Your estimate': 'የእርስዎ ግምታዊ ዋጋ', 'Where do we send it?': 'የት እንላክልዎ?', 'We show the estimate here at once, and call you to agree a day to measure.': 'ግምታዊ ዋጋውን እዚሁ ወዲያው እናሳያለን፣ የልኬት ቀን ለመወሰንም እንደውልልዎታለን።',
     'When you want to start, questions…': 'መቼ መጀመር እንደሚፈልጉ፣ ጥያቄዎች…', 'Show my estimate': 'ግምታዊ ዋጋዬን አሳይ',
+    # ---- no price on the website (owner, 2026-12-04): "Send my plan"
+    'Send my plan': 'እቅዴን ላክ', 'Who do we call?': 'ማንን እንደውል?', 'Thank you': 'እናመሰግናለን', 'Your plan is with us.': 'እቅድዎ ደርሶናል።',
+    'Your plan comes with us. We call you to agree the day, measure every wall and bring the board samples.':
+        'እቅድዎ ከእኛ ጋር ይመጣል። ቀኑን ለመወሰን እንደውልልዎታለን፣ እያንዳንዱን ግድግዳ እንለካለን፣ የቦርድ ናሙናዎችን ይዘን እንመጣለን።',
+    'The price comes on the proforma after we measure your room, cabinet by cabinet.': 'ዋጋው ክፍልዎን ከለካን በኋላ በፕሮፎርማው ላይ ካቢኔት በካቢኔት ይመጣል።',
+    'The worktop is shown for the look; it is chosen at the visit. The price comes on the proforma after we measure, cabinet by cabinet.':
+        'የስራ ጠረጴዛው (ወርክቶፕ) ለገጽታ ብቻ ነው የሚታየው፤ በጉብኝቱ ይመረጣል። ዋጋው ከለካን በኋላ በፕሮፎርማው ላይ ካቢኔት በካቢኔት ይመጣል።',
+    'Type your walls: we fill them with cabinets from our own catalogue, the way our team would, in our real board colours. Change anything, then send it to us: we come to measure.':
+        'ግድግዳዎችዎን ያስገቡ፦ ቡድናችን እንደሚያደርገው ከካታሎጋችን በሆኑ ካቢኔቶች፣ በእውነተኛ የቦርድ ቀለሞቻችን እንሞላቸዋለን። ማንኛውንም ይቀይሩ፣ ከዚያም ይላኩልን፦ ለመለካት እንመጣለን።',
+    'Type your wall sizes and see your kitchen, wardrobe, closet or TV unit in 3D, built from real Klever cabinets in real Klever board colours. Send it to us and we come to measure, in Addis Ababa.':
+        'የግድግዳዎን ልኬት ያስገቡ፤ ኩሽናዎን፣ የልብስ ቁም ሳጥንዎን፣ የልብስ ክፍልዎን ወይም የቲቪ ካቢኔትዎን ከእውነተኛ የክሌቨር ካቢኔቶች እና የቦርድ ቀለሞች በ3D ይመልከቱ። ይላኩልን፤ በአዲስ አበባ ለመለካት እንመጣለን።',
+    'Your walls, real Klever cabinets, real board colours, in 3D. Then a measured visit.': 'የእርስዎ ግድግዳዎች፣ እውነተኛ የክሌቨር ካቢኔቶች፣ እውነተኛ የቦርድ ቀለሞች፣ በ3D። ከዚያም የልኬት ጉብኝት።',
+    'Straight, L, U and island kitchens designed in 3D around your walls, built in the Klever workshop and installed by our team in Addis Ababa. Plan yours in 3D and book a measured visit.':
+        'ቀጥታ፣ ኤል፣ ዩ እና ደሴት ያላቸው ኩሽናዎች፣ በግድግዳዎ ዙሪያ በ3D ተነድፈው፣ በክሌቨር ወርክሾፕ ተሰርተው በቡድናችን በአዲስ አበባ ይገጠማሉ። የእርስዎን በ3D ይንደፉ፣ የልኬት ጉብኝት ይያዙ።',
+    'After we measure, every cabinet gets its own price on the proforma, so you can add or remove one and see the difference.':
+        'ከለካን በኋላ በፕሮፎርማው ላይ እያንዳንዱ ካቢኔት የራሱ ዋጋ ያገኛል፤ አንዱን ቢጨምሩ ወይም ቢቀንሱ ልዩነቱን ያያሉ።',
     # ---- work page
     'These are real designs of rooms we built, shown in the same live 3D our clients turn on their phone before they sign. Tap one: it builds itself, board by board. The clients\' names and prices are left out.':
         'እነዚህ የሰራናቸው ክፍሎች እውነተኛ ዲዛይኖች ናቸው፤ ደንበኞቻችን ከመፈረማቸው በፊት በስልካቸው በሚያዞሩት ተመሳሳይ ቀጥታ 3D። አንዱን ይንኩ፦ ቦርድ በቦርድ ራሱን ይገነባል። የደንበኞቹ ስሞችና ዋጋዎች አልተካተቱም።',

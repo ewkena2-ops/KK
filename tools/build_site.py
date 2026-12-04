@@ -20,7 +20,7 @@ ASSET = re.compile(r'^((?:\.\./)*)(css/|js/|img/|media/|favicon|apple-touch|site
 DATA = {
     'kitchens': dict(room='kitchen', img='kitchen.jpg', img2='handleless.jpg', jobs=[1, 2, 5],
         title='Kitchens made to measure in Addis Ababa | Klever Küche',
-        desc='Straight, L, U and island kitchens designed in 3D around your walls, built in the Klever workshop and installed by our team in Addis Ababa. Plan yours in 3D and get an estimate.',
+        desc='Straight, L, U and island kitchens designed in 3D around your walls, built in the Klever workshop and installed by our team in Addis Ababa. Plan yours in 3D and book a measured visit.',
         eyebrow='Kitchens', h1='Kitchens made to measure, <em>in Addis Ababa.</em>',
         lead='Straight, L-shaped, U-shaped and island kitchens, designed in 3D around your walls, built in our own workshop and installed by our own team.',
         plan='Plan your kitchen in 3D',
@@ -68,7 +68,7 @@ DATA = {
                ('Your colours', 'Wood, matt or gloss, in any of our board colours.')]),
 }
 FAQ = [('Can I see it before it is built?', 'Yes. After we measure, your room is drawn in 3D. You get a link on your phone to turn it, open the doors and read the price of every cabinet before you sign.'),
-       ('How is the price made?', 'Every cabinet has its own price on the proforma, so you can add or remove one and see the difference. Plan your room on this website for an estimate; the real price is the proforma after we measure.'),
+       ('How is the price made?', 'After we measure, every cabinet gets its own price on the proforma, so you can add or remove one and see the difference.'),
        ('How do I pay?', 'Half when you sign, the other half before production starts.'),
        ('Where do you work?', 'We measure, deliver and install in Addis Ababa.')]
 STEPS = [('Visit & measure', 'We visit, measure every wall, window and pipe, and listen to how the room needs to work.'),

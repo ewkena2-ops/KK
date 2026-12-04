@@ -1,7 +1,8 @@
 /* kleverkuche.com "Plan your room": the visitor's answers -> KKPLAN (the sales quick quote) -> KKPLANROOM -> the 3D
    engine (rooms3d.js). Tap a cabinet to change it for another of its width; colours are Klever's real board codes
-   (fronts + body, the two the estimate is priced in). The plan lives in the page's link (#p=...) so it can be sent.
-   The estimate is made on the Worker from the office's prices, after the visitor leaves a name and phone. */
+   (fronts + body). The plan lives in the page's link (#p=...) so it can be sent.
+   NO PRICE ON THE WEBSITE (owner, 2026-12-04): "Send my plan" makes a visit request; the Worker prices it for the
+   office only (bot message, /admin/leads) and answers the page with the request number, never a price. */
 (function () {
   'use strict';
   var API = 'https://kk-license.ewkena2.workers.dev';
@@ -215,7 +216,7 @@
   var tmr = null;
   function changed(now) { showFor(); save(); clearTimeout(tmr); if (now) { draw(); } else { tmr = setTimeout(draw, 260); } }
 
-  // ---------- share + estimate
+  // ---------- share + send the plan
   $('#shareBtn').addEventListener('click', function () {
     var u = link(), b = $('#shareBtn');
     (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = T('Link copied'); }, function () { prompt(T('Copy this link:'), u); })
@@ -228,7 +229,6 @@
   modal.addEventListener('click', function (e) { if (e.target === modal) closeEst(); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeEst(); });
   function say(t, cls) { var s = $('#eStatus'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
-  function money(n) { return T('Br {n}', { n: Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) }); }
   $('#eForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = $('#eName').value.trim(), phone = $('#ePhone').value.replace(/[^\d+]/g, ''), area = $('#eArea').value;
@@ -239,19 +239,16 @@
     var body = { name: name, phone: phone, area: area, message: $('#eMsg').value.trim().slice(0, 600), room: S.room, roomName: ROOM_NAME[S.room],
       words: p.words.filter(function (w) { return !/ m worktop$/.test(w); }), items: P.items(p).filter(function (it) { return K[it.key].type !== 'top'; }),
       front: S.cols.A, body: S.cols.B, link: link(), lang: document.documentElement.lang || 'en', kinds: KD.ver };
-    var btn = $('#eForm [type=submit]'); btn.disabled = true; say(T('Working out your estimate…'));
+    var btn = $('#eForm [type=submit]'); btn.disabled = true; say(T('Sending…'));
     fetch(API + '/v1/site/estimate-lead', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) { throw new Error(j.error || 'failed'); } return j; }); })
       .then(function (j) {
-        $('#eTotal').textContent = money(j.total);
-        $('#eNote').textContent = (j.vat ? T('Including {v}% VAT.', { v: j.vat }) + ' ' : '') + T('For the cabinets in {f} fronts and {b} body, at our standard sizes. The real price is the proforma after we measure your room.', { f: COL[S.cols.A].code, b: COL[S.cols.B].code });
-        $('#eLines').innerHTML = (j.lines || []).map(function (l) { return '<li><span><b>' + esc(l.name) + '</b><small>× ' + l.qty + '</small></span><span>' + money(l.amount) + '</span></li>'; }).join('');
         $('#eLead').innerHTML = (j.lead ? '<b>' + esc(T('Request {n}', { n: j.lead })) + '</b>' : esc(T('We have your request.')) + ' ') + esc(T('We will call you on {p} to agree the day of your visit.', { p: phone }));
         if (j.tg) { $('#eTg').href = j.tg; }
         $('#estForm').hidden = true; $('#estOut').hidden = false;
       })
       .catch(function (err) {
-        say(T(/limit/i.test(err.message) ? 'Too many estimates from this phone today. Please call 0963 999 992.' : 'It did not go through. Please try again, or call 0963 999 992 / write to @Klever_Kuche on Telegram.'), 'err');
+        say(T(/limit/i.test(err.message) ? 'We already have your requests for today. Please call 0963 999 992.' : 'It did not go through. Please try again, or call 0963 999 992 / write to @Klever_Kuche on Telegram.'), 'err');
       })
       .then(function () { btn.disabled = false; });
   });

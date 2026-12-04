@@ -116,7 +116,7 @@
   });
 
   // ---------- booking: to the Klever server, which makes it a lead in the Telegram bot (the shop's Google Sheet when
-  // the bot cannot be reached) -- the same road as the 3D planner's estimate
+  // the bot cannot be reached) -- the same road as the 3D planner's "Send my plan"
   var API = 'https://kk-license.ewkena2.workers.dev';
   var form = $('#bookForm'), status = $('#fStatus');
   function say(t, cls) { status.textContent = t; status.className = 'status' + (cls ? ' ' + cls : ''); }
