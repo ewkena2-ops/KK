@@ -5,8 +5,8 @@
 (function () {
   'use strict';
   var API = 'https://kk-license.ewkena2.workers.dev';
-  var V = window.KK_V || {};
-  function ver(p) { return '../' + p + (V[p] ? '?v=' + V[p] : ''); }
+  var V = window.KK_V || {}, BASE = window.KK_BASE !== undefined ? window.KK_BASE : '../';
+  function ver(p) { return BASE + p + (V[p] ? '?v=' + V[p] : ''); }
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   var KD = window.KK_KINDS; if (!KD || !window.KKPLAN) { return; }
@@ -14,6 +14,20 @@
   var COL = {}; KD.colours.forEach(function (c) { COL[c[0]] = { code: c[0], hex: c[1], finish: c[2], tile: c[3] }; });
   var FIN = { matt: 'Super Matt', mdf: 'MDF', wood: 'Wood-look', linen: 'Linen-look', gloss: 'High gloss UV', stone: 'Stone-look' };
   var ROOM_NAME = { kitchen: 'Kitchen', wardrobe: 'Wardrobe', closet: 'Walk-in closet', tv: 'TV unit', laundry: 'Laundry', shelf: 'Open shelves' };
+  var T = window.T || function (s) { return s; };
+  Object.keys(FIN).forEach(function (k) { FIN[k] = T(FIN[k]); }); Object.keys(ROOM_NAME).forEach(function (k) { ROOM_NAME[k] = T(ROOM_NAME[k]); });
+  // the plan's own words (KKPLAN), in the page's language: each shape a pattern of the dictionary
+  var WORDS = [[/^Wall ([A-C]) ([\d.]+) m$/, 'Wall {1} {2} m'], [/^(\d) corners? \((blind|L unit)\)$/, '{1} corner(s) ({2})'], [/^oven in a base$/, 'oven in a base'],
+    [/^(\d+) × (\d)-drawer$/, '{1} × {2}-drawer'], [/^(\d+) alu glass$/, '{1} alu glass'], [/^(\d+) tall$/, '{1} tall'], [/^wall units above$/, 'wall units above'], [/^no wall units$/, 'no wall units'],
+    [/^(\d+)-door wardrobe, ([\d.]+) m wide, ([\d.]+) m high$/, '{1}-door wardrobe, {2} m wide, {3} m high'], [/^cabinets cover ([\d.]+) m$/, 'cabinets cover {1} m'],
+    [/^cabinets cover ([\d.]+) m, ([\d.]+) m left free$/, 'cabinets cover {1} m, {2} m left free'], [/^aluminium glass doors$/, 'aluminium glass doors'],
+    [/^(\d) drawers under the doors in each module$/, '{1} drawers under the doors in each module'], [/^(\d) inner drawers behind the doors in each module$/, '{1} inner drawers behind the doors in each module'],
+    [/^([\d.]+) × ([\d.]+) m closet$/, '{1} × {2} m closet'], [/^([\d.]+) m wall$/, '{1} m wall'], [/^washer \+ dryer stacked$/, 'washer + dryer stacked'], [/^washer \+ dryer$/, 'washer + dryer'],
+    [/^1 washer$/, '1 washer'], [/^([\d.]+) x ([\d.]+) m open shelves$/, '{1} x {2} m open shelves'], [/^([\d.]+) m TV unit, (doors|drawers)$/, '{1} m TV unit, {2}']];
+  function tw(w) {
+    for (var i = 0; i < WORDS.length; i++) { var m = WORDS[i][0].exec(w); if (m) { var v = {}; for (var j = 1; j < m.length; j++) v[j] = T(m[j]); return T(WORDS[i][1], v); } }
+    return w;
+  }
 
   var DEF = { room: 'kitchen',
     k: { shape: 'i', A: 3.6, B: 2.4, C: 2.4, corner: 'blind', sink: 1, oven: 0, walls: 1, drawers: 1, per: 3, tall: 1, alu: 2 },
@@ -116,19 +130,19 @@
     var items = P.items(p), n = 0, html = '';
     items.forEach(function (it) {
       var k = K[it.key]; n += it.qty;
-      var bits = []; if (k.doors) bits.push(k.doors + (k.doors > 1 ? ' doors' : ' door')); if (k.drawers) bits.push(k.drawers + (k.drawers > 1 ? ' drawers' : ' drawer'));
-      if (k.inner) bits.push(k.inner + ' inner'); if (k.alu) bits.push('aluminium glass');
+      var bits = []; if (k.doors) bits.push(T(k.doors > 1 ? '{n} doors' : '{n} door', { n: k.doors })); if (k.drawers) bits.push(T(k.drawers > 1 ? '{n} drawers' : '{n} drawer', { n: k.drawers }));
+      if (k.inner) bits.push(T('{n} inner', { n: k.inner })); if (k.alu) bits.push(T('aluminium glass'));
       html += '<li><span><b>' + esc(k.name) + '</b><small>' + [k.w + ' × ' + (k.h + (k.toe || 0)) + ' × ' + k.d + ' mm'].concat(bits).join(' · ') + '</small></span><span>× ' + it.qty + '</span></li>';
     });
-    $('#lines').innerHTML = html || '<li><span>No cabinet fits yet: make the wall longer.</span><span></span></li>';
-    $('#sumCount').textContent = $('#mbCount').textContent = n + (n === 1 ? ' cabinet' : ' cabinets');
-    $('#words').textContent = p.words.filter(function (w) { return !/ m worktop$/.test(w); }).join(' · ');
-    var free = []; p.walls.forEach(function (w, i) { if (w.baseFree > 0) free.push((p.walls.length > 1 ? 'Wall ' + 'ABC'[i] + ': ' : '') + Math.round(w.baseFree / 10) + ' cm'); });
-    $('#free').textContent = free.length ? 'Left over at the end of the run (closed with a filler at the visit): ' + free.join(', ') + '.' : '';
+    $('#lines').innerHTML = html || '<li><span>' + T('No cabinet fits yet: make the wall longer.') + '</span><span></span></li>';
+    $('#sumCount').textContent = $('#mbCount').textContent = T(n === 1 ? '{n} cabinet' : '{n} cabinets', { n: n });
+    $('#words').textContent = p.words.filter(function (w) { return !/ m worktop$/.test(w); }).map(tw).join(' · ');
+    var free = []; p.walls.forEach(function (w, i) { if (w.baseFree > 0) free.push((p.walls.length > 1 ? T('Wall {w}', { w: 'ABC'[i] }) + ': ' : '') + T('{n} cm', { n: Math.round(w.baseFree / 10) })); });
+    $('#free').textContent = free.length ? T('Left over at the end of the run (closed with a filler at the visit): {x}.', { x: free.join(', ') }) : '';
     $('#estBtn').disabled = $('#mbBtn').disabled = !n;
     if (S.room === 'kitchen' && S.k.walls && S.k.alu) {
       var got = 0; items.forEach(function (it) { if (K[it.key].alu && P.topRow(K[it.key])) got += it.qty; });
-      if (got < S.k.alu) $('#free').textContent += (got ? ' ' : '') + 'Glass doors come on 600 and 900 wide wall units: your walls took ' + got + '. Tap a wall unit in 3D to choose glass where it fits.';
+      if (got < S.k.alu) $('#free').textContent += (got ? ' ' : '') + T('Glass doors come on 600 and 900 wide wall units: your walls took {n}. Tap a wall unit in 3D to choose glass where it fits.', { n: got });
     }
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -138,7 +152,7 @@
   function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); }); }
   function start3d() {
     loadScript(ver('js/three.min.js')).then(function () { return loadScript(ver('js/rooms3d.js')); }).then(function () {
-      api = window.KKROOMS.init(stage, { colours: KD.colours, defaults: [S.cols.A, S.cols.B], base: '../', onChange: function () {}, onPick: pick });
+      api = window.KKROOMS.init(stage, { colours: KD.colours, defaults: [S.cols.A, S.cols.B], base: BASE, onChange: function () {}, onPick: pick });
       if (!api) { stage.classList.add('off'); return; }
       window.__plan = { api: api, state: S, planned: planned, pick: pick, room: function () { return cur; }, set: function (f) { f(S); fill(); changed(true); } };
       draw(true);
@@ -161,9 +175,9 @@
   }
   function showPick(ci) {
     var c = cur.cabs[ci], k = K[c.key], opts = [c.key].concat(P.swapsFor(c.key));
-    $('#pkName').textContent = k.name; $('#pkSize').textContent = k.w + ' mm wide · ' + (opts.length > 1 ? 'change it for:' : 'no other cabinet of this width; tap its doors in 3D to open them');
+    $('#pkName').textContent = k.name; $('#pkSize').textContent = T('{w} mm wide', { w: k.w }) + ' · ' + T(opts.length > 1 ? 'change it for:' : 'no other cabinet of this width; tap its doors in 3D to open them');
     $('#pkOpts').innerHTML = opts.length > 1 ? opts.map(function (key) {
-      var o = K[key], d = []; if (o.doors) d.push(o.doors + ' door' + (o.doors > 1 ? 's' : '')); if (o.drawers) d.push(o.drawers + ' drawer' + (o.drawers > 1 ? 's' : '')); if (o.inner) d.push(o.inner + ' inner'); if (o.alu) d.push('glass'); if (o.shelves && !o.doors) d.push(o.shelves + ' shelves');
+      var o = K[key], d = []; if (o.doors) d.push(T(o.doors > 1 ? '{n} doors' : '{n} door', { n: o.doors })); if (o.drawers) d.push(T(o.drawers > 1 ? '{n} drawers' : '{n} drawer', { n: o.drawers })); if (o.inner) d.push(T('{n} inner', { n: o.inner })); if (o.alu) d.push(T('glass')); if (o.shelves && !o.doors) d.push(T('{n} shelves', { n: o.shelves }));
       return '<button data-key="' + esc(key) + '"' + (key === c.key ? ' class="on"' : '') + '>' + esc(o.name) + '<small>' + d.join(' · ') + '</small></button>';
     }).join('') : '';
     $('#pick').hidden = false;
@@ -204,8 +218,8 @@
   // ---------- share + estimate
   $('#shareBtn').addEventListener('click', function () {
     var u = link(), b = $('#shareBtn');
-    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = 'Link copied'; }, function () { prompt('Copy this link:', u); })
-      .then(function () { setTimeout(function () { b.textContent = 'Copy the link to this plan'; }, 2500); });
+    (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = T('Link copied'); }, function () { prompt(T('Copy this link:'), u); })
+      .then(function () { setTimeout(function () { b.textContent = T('Copy the link to this plan'); }, 2500); });
   });
   var modal = $('#est');
   function openEst() { modal.hidden = false; $('#estForm').hidden = false; $('#estOut').hidden = true; setTimeout(function () { $('#eName').focus(); }, 30); }
@@ -214,30 +228,30 @@
   modal.addEventListener('click', function (e) { if (e.target === modal) closeEst(); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeEst(); });
   function say(t, cls) { var s = $('#eStatus'); s.textContent = t; s.className = 'status' + (cls ? ' ' + cls : ''); }
-  function money(n) { return 'Br ' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }); }
+  function money(n) { return T('Br {n}', { n: Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) }); }
   $('#eForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = $('#eName').value.trim(), phone = $('#ePhone').value.replace(/[^\d+]/g, ''), area = $('#eArea').value;
-    if (name.length < 2) { say('Please write your name.', 'err'); $('#eName').focus(); return; }
-    if (phone.replace(/\D/g, '').length < 9) { say('Please write a phone number we can call (for example 0911 234 567).', 'err'); $('#ePhone').focus(); return; }
-    if (!area) { say('Please choose the sub-city.', 'err'); $('#eArea').focus(); return; }
+    if (name.length < 2) { say(T('Please write your name.'), 'err'); $('#eName').focus(); return; }
+    if (phone.replace(/\D/g, '').length < 9) { say(T('Please write a phone number we can call (for example 0911 234 567).'), 'err'); $('#ePhone').focus(); return; }
+    if (!area) { say(T('Please choose the sub-city.'), 'err'); $('#eArea').focus(); return; }
     var p = planned();
     var body = { name: name, phone: phone, area: area, message: $('#eMsg').value.trim().slice(0, 600), room: S.room, roomName: ROOM_NAME[S.room],
       words: p.words.filter(function (w) { return !/ m worktop$/.test(w); }), items: P.items(p).filter(function (it) { return K[it.key].type !== 'top'; }),
       front: S.cols.A, body: S.cols.B, link: link(), lang: document.documentElement.lang || 'en', kinds: KD.ver };
-    var btn = $('#eForm [type=submit]'); btn.disabled = true; say('Working out your estimate…');
+    var btn = $('#eForm [type=submit]'); btn.disabled = true; say(T('Working out your estimate…'));
     fetch(API + '/v1/site/estimate-lead', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) { throw new Error(j.error || 'failed'); } return j; }); })
       .then(function (j) {
         $('#eTotal').textContent = money(j.total);
-        $('#eNote').textContent = (j.vat ? 'Including ' + j.vat + '% VAT. ' : '') + 'For the cabinets in ' + COL[S.cols.A].code + ' fronts and ' + COL[S.cols.B].code + ' body, at our standard sizes. The real price is the proforma after we measure your room.';
+        $('#eNote').textContent = (j.vat ? T('Including {v}% VAT.', { v: j.vat }) + ' ' : '') + T('For the cabinets in {f} fronts and {b} body, at our standard sizes. The real price is the proforma after we measure your room.', { f: COL[S.cols.A].code, b: COL[S.cols.B].code });
         $('#eLines').innerHTML = (j.lines || []).map(function (l) { return '<li><span><b>' + esc(l.name) + '</b><small>× ' + l.qty + '</small></span><span>' + money(l.amount) + '</span></li>'; }).join('');
-        $('#eLead').innerHTML = j.lead ? '<b>Request ' + esc(j.lead) + '</b>We will call you on ' + esc(phone) + ' to agree the day of your visit.' : 'We have your request. We will call you on ' + esc(phone) + ' to agree the day of your visit.';
+        $('#eLead').innerHTML = (j.lead ? '<b>' + esc(T('Request {n}', { n: j.lead })) + '</b>' : esc(T('We have your request.')) + ' ') + esc(T('We will call you on {p} to agree the day of your visit.', { p: phone }));
         if (j.tg) { $('#eTg').href = j.tg; }
         $('#estForm').hidden = true; $('#estOut').hidden = false;
       })
       .catch(function (err) {
-        say(/limit/i.test(err.message) ? 'Too many estimates from this phone today. Please call 0963 999 992.' : 'It did not go through. Please try again, or call 0963 999 992 / write to @Klever_Kuche on Telegram.', 'err');
+        say(T(/limit/i.test(err.message) ? 'Too many estimates from this phone today. Please call 0963 999 992.' : 'It did not go through. Please try again, or call 0963 999 992 / write to @Klever_Kuche on Telegram.'), 'err');
       })
       .then(function () { btn.disabled = false; });
   });

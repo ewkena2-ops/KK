@@ -7,9 +7,10 @@
 # Nothing secret is kept in this file: the repo is public.
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile, glob, urllib.request, urllib.error
 
-SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE_T = os.path.dirname(os.path.abspath(__file__))
+SITE = os.path.dirname(HERE_T)
 PROJ = 'kleverkuche-site'
-FILES = ['index.html', 'plan', 'work', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
+FILES = ['index.html', 'plan', 'work', 'am', 'kitchens', 'wardrobes', 'closets', 'tv-units', 'colours', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
          'favicon-512x512.png', 'apple-touch-icon.png', 'site.webmanifest', 'robots.txt', 'sitemap.xml', 'google2837aec078c12402.html']
 
 
@@ -17,7 +18,16 @@ def h(path):
     return hashlib.sha1(open(os.path.join(SITE, path), 'rb').read()).hexdigest()[:10]
 
 
-PAGES = ['index.html', 'plan/index.html', 'work/index.html']
+def pages():   # every page of the site, both languages (tools/build_site.py writes the product pages and /am/)
+    out = []
+    for d, dirs, fs in os.walk(SITE):
+        dirs[:] = [x for x in dirs if x not in ('.git', 'tools', 'node_modules', 'assets', 'admin', '_data', 'scripts')]
+        if 'index.html' in fs:
+            out.append(os.path.relpath(os.path.join(d, 'index.html'), SITE).replace(os.sep, '/'))
+    return sorted(out)
+
+
+PAGES = pages()
 
 
 def stamp():
@@ -71,6 +81,11 @@ def wrangler():
 
 
 def deploy(branch):
+    # the product pages and the Amharic twins first, then every link versioned; wrangler's login refreshed
+    subprocess.run([sys.executable, os.path.join(HERE_T, 'build_site.py')], check=True)
+    global PAGES
+    PAGES = pages()
+    subprocess.run(['node', wrangler(), 'whoami'], capture_output=True, cwd=tempfile.gettempdir())
     stamp()
     acc = account()
     p = call('GET', f'/accounts/{acc}/pages/projects/{PROJ}')

@@ -14,13 +14,14 @@ for (let i = 0; i < 60 && !ws; i++) {
   if (!ws) await sleep(300);
 }
 await new Promise((r) => (ws.onopen = r));
-let id = 0; const pending = new Map(); const errs = [];
+let id = 0; const pending = new Map(); const errs = []; const reqUrl = new Map();
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
   if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
   if (m.method === 'Runtime.exceptionThrown') errs.push('EXC ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
   if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) errs.push(m.params.type + ' ' + m.params.args.map((a) => a.value ?? a.description).join(' '));
-  if (m.method === 'Network.loadingFailed') errs.push('NETFAIL ' + m.params.errorText);
+  if (m.method === 'Network.requestWillBeSent') reqUrl.set(m.params.requestId, m.params.request.url);
+  if (m.method === 'Network.loadingFailed') errs.push('NETFAIL ' + m.params.errorText + ' ' + (reqUrl.get(m.params.requestId) || '').slice(0, 120));
 };
 const send = (method, params = {}) => new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result?.result?.value;

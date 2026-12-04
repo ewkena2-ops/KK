@@ -4,8 +4,8 @@
    #job-<n> opens a room from a link; #shoot-<n> = the same, still, no bar (for the card pictures). */
 (function () {
   'use strict';
-  var V = window.KK_V || {};
-  function ver(p) { return '../' + p + (V[p] ? '?v=' + V[p] : ''); }
+  var V = window.KK_V || {}, BASE = window.KK_BASE !== undefined ? window.KK_BASE : '../';
+  function ver(p) { return BASE + p + (V[p] ? '?v=' + V[p] : ''); }
   function $(s) { return document.querySelector(s); }
   var AM = document.documentElement.lang === 'am';
   var jobs = [], api = null, at = -1, libs = null, token = 0;

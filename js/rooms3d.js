@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   window.KKROOMS = { init: init };
+  var TR = window.T || function (s) { return s; };   // T is three.js inside init()
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
   function smooth(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
   function outCubic(t) { t = clamp(t, 0, 1); return 1 - Math.pow(1 - t, 3); }
@@ -182,14 +183,14 @@
       var cs = st.cols[k] || (st.cols[k] = (DEFAULTS[k] || opts.defaults || ['KKSM-06', 'KKMDF-000']).slice()); paint('A', cs[0]); paint('B', cs[1]);
       frameRoom(cur); st.touched = false; st.yaw = k === 'closet' ? -0.22 : -0.32; st.pitch = k === 'closet' ? 0.2 : 0.14;
       Array.prototype.forEach.call(root.querySelectorAll('[data-room]'), function (b) { b.classList.toggle('on', b.dataset.room === k); });
-      var ob = root.querySelector('#rOpen'); if (ob) { ob.classList.remove('on'); ob.textContent = 'Open all'; }
+      var ob = root.querySelector('#rOpen'); if (ob) { ob.classList.remove('on'); ob.textContent = TR('Open all'); }
       emit();
     }
     function openAll(v) {
       if (!cur) return; cur.doors.forEach(function (d) { d.t = (v && d.blk.length) ? 0 : v; }); cur.drawers.forEach(function (d) { d.t = v; });
-      var b = root.querySelector('#rOpen'); if (b) { b.classList.toggle('on', !!v); b.textContent = v ? 'Close all' : 'Open all'; }
+      var b = root.querySelector('#rOpen'); if (b) { b.classList.toggle('on', !!v); b.textContent = TR(v ? 'Close all' : 'Open all'); }
     }
-    function setNight(v) { st.nightT = v; var b = root.querySelector('#rNight'); if (b) { b.classList.toggle('on', !!v); b.textContent = v ? 'Daylight' : 'Evening'; } }
+    function setNight(v) { st.nightT = v; var b = root.querySelector('#rNight'); if (b) { b.classList.toggle('on', !!v); b.textContent = TR(v ? 'Daylight' : 'Evening'); } }
 
     var V = new T.Vector3(), q = new T.Quaternion(), tgt = new T.Vector3(), camT = new T.Vector3(), camP = new T.Vector3(), camInit = false;
     function frame(now) {

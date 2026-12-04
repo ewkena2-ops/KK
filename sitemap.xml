@@ -1,9 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://kleverkuche.com/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://www.kleverkuche.com/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/"/></url>
+  <url><loc>https://www.kleverkuche.com/am/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/"/></url>
+  <url><loc>https://www.kleverkuche.com/plan/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/plan/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/plan/"/></url>
+  <url><loc>https://www.kleverkuche.com/am/plan/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/plan/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/plan/"/></url>
+  <url><loc>https://www.kleverkuche.com/work/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/work/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/work/"/></url>
+  <url><loc>https://www.kleverkuche.com/am/work/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/work/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/work/"/></url>
+  <url><loc>https://www.kleverkuche.com/kitchens/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/kitchens/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/kitchens/"/></url>
+  <url><loc>https://www.kleverkuche.com/am/kitchens/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/kitchens/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/kitchens/"/></url>
+  <url><loc>https://www.kleverkuche.com/wardrobes/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/wardrobes/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/wardrobes/"/></url>
+  <url><loc>https://www.kleverkuche.com/am/wardrobes/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/wardrobes/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/wardrobes/"/></url>
+  <url><loc>https://www.kleverkuche.com/closets/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/closets/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/closets/"/></url>
+  <url><loc>https://www.kleverkuche.com/am/closets/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/closets/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/closets/"/></url>
+  <url><loc>https://www.kleverkuche.com/tv-units/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/tv-units/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/tv-units/"/></url>
+  <url><loc>https://www.kleverkuche.com/am/tv-units/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/tv-units/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/tv-units/"/></url>
+  <url><loc>https://www.kleverkuche.com/colours/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/colours/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/colours/"/></url>
+  <url><loc>https://www.kleverkuche.com/am/colours/</loc><lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.kleverkuche.com/colours/"/><xhtml:link rel="alternate" hreflang="am" href="https://www.kleverkuche.com/am/colours/"/></url>
 </urlset>

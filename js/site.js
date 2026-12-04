@@ -3,14 +3,15 @@
    and the booking form (Google Sheet, honest about failures). Without GSAP / with reduced motion: a still page. */
 (function () {
   'use strict';
-  var doc = document.documentElement, V = window.KK_V || {};
+  var doc = document.documentElement, V = window.KK_V || {}, BASE = window.KK_BASE || '';
+  var T = window.T || function (s) { return s; };
   var STATIC = doc.classList.contains('static');
   var SMALL = Math.min(innerWidth, innerHeight) < 700;
   var conn = navigator.connection || {};
   var LIGHT_NET = !!(conn.saveData || /(^|-)2g|3g/.test(conn.effectiveType || ''));
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
-  function ver(p) { return p + (V[p] ? '?v=' + V[p] : ''); }
+  function ver(p) { return BASE + p + (V[p] ? '?v=' + V[p] : ''); }
 
   // ---------- films: a video loads only on a good connection, near the screen, and plays only while seen
   function film(v, always) {
@@ -54,12 +55,13 @@
     closet: ['Walk-in closet', 'Open hanging, shelves and shoes on three walls, a glass unit in the middle and a drawer island.', 'Shelving units', 'Drawer island', 'walk-in closet'],
     tv: ['TV wall', 'Wall-hung TV units with LED light below, on a louver panel of board strips.', 'TV units', 'Louver panel', 'TV wall']
   };
+  Object.keys(TEXT).forEach(function (k) { TEXT[k] = TEXT[k].map(function (w) { return T(w); }); });
   var api = null, slot = 'A', fam = 'all', stage = $('#stage');
   function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = ver(src); s.onload = ok; s.onerror = no; document.body.appendChild(s); }); }
   function start3d() {
     if (start3d.done) return; start3d.done = true;
     loadScript('js/three.min.js').then(function () { return loadScript('js/rooms-data.js'); }).then(function () { return loadScript('js/rooms3d.js'); }).then(function () {
-      api = window.KKROOMS.init(stage, { room: 'kitchen', onChange: sync });
+      api = window.KKROOMS.init(stage, { room: 'kitchen', onChange: sync, base: BASE });
       if (!api) { stage.classList.add('off'); return; }
       buildSwatches(); sync(api.current());
       window.__rooms = api;
@@ -75,7 +77,7 @@
     box.innerHTML = '';
     list.forEach(function (c) {
       var b = document.createElement('button'); b.type = 'button'; b.dataset.code = c.code; b.dataset.fam = c.finish;
-      b.title = c.code + ' · ' + api.finishName[c.finish]; b.setAttribute('aria-label', b.title);
+      b.title = c.code + ' · ' + T(api.finishName[c.finish]); b.setAttribute('aria-label', b.title);
       b.innerHTML = '<span>' + c.code.replace('KK', '') + '</span>'; swStyle(b, c.code);
       b.addEventListener('click', function () { api.setColour(slot, c.code); hideHint(); });
       box.appendChild(b);
@@ -95,7 +97,7 @@
     $('#rName').textContent = t[0]; $('#rText').textContent = t[1]; $('#lblA').textContent = t[2]; $('#lblB').textContent = t[3]; $('#planRoomName').textContent = t[4];
     var PLAN_ROOM = { kitchen: 'kitchen', wardrobe: 'wardrobe', closet: 'closet', tv: 'tv' };
     $('#planOwn').href = 'plan/#room=' + PLAN_ROOM[cur.room];
-    ['A', 'B'].forEach(function (s) { var code = cur[s]; $('#code' + s).textContent = code + ' · ' + api.finishName[api.colours[code].finish]; swStyle($('#sw' + s), code); });
+    ['A', 'B'].forEach(function (s) { var code = cur[s]; $('#code' + s).textContent = code + ' · ' + T(api.finishName[api.colours[code].finish]); swStyle($('#sw' + s), code); });
     var mine = cur[slot]; $$('#swatches button').forEach(function (b) { b.classList.toggle('on', b.dataset.code === mine); });
   }
   function hideHint() { var h = $('#rHint'); if (h) h.style.opacity = 0; }
@@ -121,23 +123,23 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var f = new FormData(form), name = (f.get('name') || '').trim(), phone = (f.get('phone') || '').replace(/[^\d+]/g, ''), area = f.get('area');
-    if (!name) { say('Please write your name.', 'err'); $('#fName').focus(); return; }
-    if (phone.replace(/\D/g, '').length < 9) { say('Please write a phone number we can call (for example 0911 234 567).', 'err'); $('#fPhone').focus(); return; }
-    if (!area) { say('Please choose the sub-city.', 'err'); $('#fArea').focus(); return; }
+    if (!name) { say(T('Please write your name.'), 'err'); $('#fName').focus(); return; }
+    if (phone.replace(/\D/g, '').length < 9) { say(T('Please write a phone number we can call (for example 0911 234 567).'), 'err'); $('#fPhone').focus(); return; }
+    if (!area) { say(T('Please choose the sub-city.'), 'err'); $('#fArea').focus(); return; }
     var rooms = f.getAll('rooms').join(', '), cols = (f.get('colours') || '').trim();
     var payload = { name: name, phone: phone, area: area, rooms: f.getAll('rooms'), colours: cols, message: (f.get('message') || '').trim(),
       lang: document.documentElement.lang || 'en', link: location.href.split('#')[0] };
-    var btn = form.querySelector('[type=submit]'); btn.disabled = true; say('Sending…');
+    var btn = form.querySelector('[type=submit]'); btn.disabled = true; say(T('Sending…'));
     fetch(API + '/v1/site/lead', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.ok) { throw new Error(j.error || 'failed'); } return j; }); })
       .then(function (j) {
-        say('Thank you, ' + name.split(' ')[0] + '. ' + (j.lead ? 'Your request number is ' + j.lead + '. ' : 'We have your request. ') + 'We will call you on ' + phone + ' to agree the day.', 'ok');
+        say(T('Thank you, {n}.', { n: name.split(' ')[0] }) + ' ' + (j.lead ? T('Your request number is {n}.', { n: j.lead }) : T('We have your request.')) + ' ' + T('We will call you on {p} to agree the day.', { p: phone }), 'ok');
         form.reset();
       })
       .catch(function (err) {
-        say(/limit/.test(err.message) ? 'We already have your requests for today. Please call 0963 999 992.'
+        say(T(/limit/.test(err.message) ? 'We already have your requests for today. Please call 0963 999 992.'
           : /phone|name|area/.test(err.message) ? 'Please check your name, phone and sub-city.'
-          : 'It did not send: the connection failed. Please call 0963 999 992 or write to us on Telegram @Klever_Kuche.', 'err');
+          : 'It did not send: the connection failed. Please call 0963 999 992 or write to us on Telegram @Klever_Kuche.'), 'err');
       })
       .then(function () { btn.disabled = false; });
   });
