@@ -267,6 +267,50 @@ PAGES = {
     'Fronts and bodies in Super Matt, high gloss UV, wood, stone and linen looks. Tell us the code and we know the board. A screen never shows a colour exactly: we bring the real samples to your visit.':
         'የፊት ገጾችና አካሎች በሱፐር ማት፣ አንጸባራቂ UV፣ የእንጨት፣ የድንጋይና የሊነን መልክ። ኮዱን ይንገሩን፤ ቦርዱን እናውቃለን። ስክሪን ቀለምን በትክክል አያሳይም፦ በጉብኝቱ ቀን እውነተኛ ናሙናዎችን እናመጣለን።',
     'Try them on your room in 3D': 'በክፍልዎ ላይ በ3D ይሞክሯቸው',
+    # ---- the questions page (2026-12-06), also the FAQ data Google and AI chats read
+    'All questions': 'ሁሉም ጥያቄዎች',
+    'Kitchens and wardrobes in Addis Ababa: questions answered | Klever Küche': 'ኩሽናዎችና የልብስ ቁም ሳጥኖች በአዲስ አበባ፦ ለጥያቄዎችዎ መልስ | ክሌቨር ኩሽና',
+    'Straight answers about made-to-measure kitchens, wardrobes, walk-in closets and TV units in Addis Ababa: who builds them, and how the design, price, payment and installation work at Klever Küche.':
+        'በአዲስ አበባ በልክ ስለሚሰሩ ኩሽናዎች፣ የልብስ ቁም ሳጥኖች፣ የልብስ ክፍሎችና የቲቪ ካቢኔቶች ግልጽ መልሶች፦ ማን እንደሚሰራቸው፣ እና በክሌቨር ኩሽና ዲዛይኑ፣ ዋጋው፣ ክፍያውና መግጠሙ እንዴት እንደሚሰሩ።',
+    'Kitchens and wardrobes in Addis Ababa, <em>your questions answered.</em>': 'ኩሽናዎችና የልብስ ቁም ሳጥኖች በአዲስ አበባ፣ <em>ለጥያቄዎችዎ መልስ።</em>',
+    'What people ask before they order a kitchen, a wardrobe or a closet from Klever Küche. Your question is not here? Call 0963 999 992 or write to us on Telegram.':
+        'ሰዎች ኩሽና፣ የልብስ ቁም ሳጥን ወይም የልብስ ክፍል ከክሌቨር ኩሽና ከማዘዛቸው በፊት የሚጠይቁት። ጥያቄዎ እዚህ የለም? ወደ 0963 999 992 ይደውሉ ወይም በቴሌግራም ይጻፉልን።',
+    'About Klever': 'ስለ ክሌቨር', 'Who we are, <em>what we make.</em>': 'ማን እንደሆንን፣ <em>ምን እንደምንሰራ።</em>',
+    'Design and price': 'ዲዛይንና ዋጋ', 'See it first, <em>then decide.</em>': 'መጀመሪያ ይዩት፣ <em>ከዚያ ይወስኑ።</em>',
+    'Order and installation': 'ትዕዛዝና መግጠም', 'From signing <em>to the finished room.</em>': 'ከፊርማ <em>እስከ ተጠናቀቀው ክፍል።</em>',
+    'Who makes kitchen cabinets to measure in Addis Ababa?': 'በአዲስ አበባ የኩሽና ካቢኔቶችን በልክ የሚሰራው ማን ነው?',
+    'Klever Küche, the kitchen and furniture brand of Klever Addis Trading PLC, a licensed furniture maker in Bole, Addis Ababa. We design kitchens, wardrobes, walk-in closets and TV units in 3D, build them in our own workshop and install them with our own team.':
+        'ክሌቨር ኩሽና፣ በቦሌ፣ አዲስ አበባ ፈቃድ ያለው የቤት ዕቃ አምራች የሆነው የክሌቨር አዲስ ትሬዲንግ ኃ.የተ.የግ.ማ የኩሽናና የቤት ዕቃ ብራንድ። ኩሽናዎችን፣ የልብስ ቁም ሳጥኖችን፣ የልብስ ክፍሎችንና የቲቪ ካቢኔቶችን በ3D እንነድፋለን፣ በራሳችን ወርክሾፕ እንሰራቸዋለን፣ በራሳችን ቡድን እንገጥማቸዋለን።',
+    'What does Klever make?': 'ክሌቨር ምን ይሰራል?',
+    'Straight, L-shaped, U-shaped and island kitchens; wardrobes with board, sliding or aluminium-glass doors; walk-in closets; TV units and media walls; laundry units and open shelving. Every piece is made to the measure of your walls.':
+        'ቀጥታ፣ ኤል ቅርጽ፣ ዩ ቅርጽ እና ደሴት ያላቸው ኩሽናዎች፤ የቦርድ፣ ተንሸራታች ወይም የአሉሚኒየም መስታወት በር ያላቸው የልብስ ቁም ሳጥኖች፤ የልብስ ክፍሎች፤ የቲቪ ካቢኔቶችና የቲቪ ግድግዳዎች፤ የልብስ ማጠቢያ ክፍል ካቢኔቶችና ክፍት መደርደሪያዎች። እያንዳንዱ ዕቃ በግድግዳዎ ልክ ይሰራል።',
+    'Where is Klever, and where do you install?': 'ክሌቨር የት ነው? የት ትገጥማላችሁ?',
+    'Our office is in Bole, Woreda 05, Addis Ababa. We measure, deliver and install in Addis Ababa.': 'ቢሯችን ቦሌ፣ ወረዳ 05፣ አዲስ አበባ ነው። በአዲስ አበባ እንለካለን፣ እናደርሳለን፣ እንገጥማለን።',
+    'Can I see rooms Klever has built?': 'ክሌቨር የሰራቸውን ክፍሎች ማየት እችላለሁ?',
+    "Yes. Real Klever orders are on this website in live 3D, cabinet by cabinet, the way our clients see them before they sign. The clients' names and prices are left out.":
+        'አዎ። እውነተኛ የክሌቨር ትዕዛዞች በዚህ ድረ-ገጽ በቀጥታ 3D፣ ካቢኔት በካቢኔት፣ ደንበኞቻችን ከመፈረማቸው በፊት እንደሚያዩት አሉ። የደንበኞቹ ስሞችና ዋጋዎች አልተካተቱም።',
+    'Can I plan my room myself online?': 'ክፍሌን ራሴ በኦንላይን መንደፍ እችላለሁ?',
+    'Yes. On the planner you choose the room, type the length of your walls and pick the colours, and real Klever cabinets stand in 3D. Send us the plan and we call you to book a measured visit.':
+        'አዎ። በመንደፊያው ላይ ክፍሉን ይመርጣሉ፣ የግድግዳዎችዎን ርዝመት ይጽፋሉ፣ ቀለሞቹን ይመርጣሉ፤ እውነተኛ የክሌቨር ካቢኔቶች በ3D ይቆማሉ። እቅዱን ይላኩልን፤ የልኬት ጉብኝት ለመያዝ እንደውልልዎታለን።',
+    'Which colours can I choose?': 'የትኞቹን ቀለሞች መምረጥ እችላለሁ?',
+    'More than 60 board colours: Super Matt, high gloss UV, wood, stone and linen looks, each with its Klever code. A screen never shows a colour exactly, so we bring the real samples to your visit.':
+        'ከ60 በላይ የቦርድ ቀለሞች፦ ሱፐር ማት፣ አንጸባራቂ UV፣ የእንጨት፣ የድንጋይና የሊነን መልክ፣ እያንዳንዳቸው በክሌቨር ኮዳቸው። ስክሪን ቀለምን በትክክል አያሳይም፤ ስለዚህ እውነተኛዎቹን ናሙናዎች ወደ ጉብኝትዎ ይዘን እንመጣለን።',
+    'What about corners, drawers and handles?': 'ስለ ጥጎች፣ መሳቢያዎችና እጀታዎችስ?',
+    'Blind corners and L corner units, so nothing is lost in the corner; one, two or three drawers in a unit with soft-close runners; a handleless finger channel, push-to-open, or the handles you choose.':
+        'የተዘጉ ጥጎችና የኤል ጥግ ካቢኔቶች፣ በጥጉ ምንም እንዳይባክን፤ በአንድ ካቢኔት አንድ፣ ሁለት ወይም ሶስት መሳቢያዎች በዝግታ በሚዘጉ ሀዲዶች፤ እጀታ የሌለው የጣት መያዣ፣ ገፍቶ መክፈቻ፣ ወይም የሚመርጡት እጀታ።',
+    'Half when you sign, the other half before production starts. Production starts once both are paid.':
+        'ግማሹን ሲፈርሙ፣ ቀሪውን ግማሽ ምርት ከመጀመሩ በፊት። ምርቱ የሚጀምረው ሁለቱም ከተከፈሉ በኋላ ነው።',
+    'What happens after I sign?': 'ከፈረምኩ በኋላ ምን ይሆናል?',
+    'You sign the drawings before production; a change after signing is priced again. Every part is then cut, edged and labelled in our workshop, and our team installs, levels and adjusts every door and drawer, cleans up and hands the room over.':
+        'ከምርት በፊት ስዕሎቹን ይፈርማሉ፤ ከፈረሙ በኋላ የሚደረግ ለውጥ እንደገና ዋጋ ይወጣለታል። ከዚያ እያንዳንዱ ቁራጭ በወርክሾፓችን ተቆርጦ፣ ጠርዙ ተለጥፎ፣ ተለጣፊ ይደረግበታል፤ ቡድናችን ይገጥማል፣ እያንዳንዱን በርና መሳቢያ ያስተካክላል፣ ያጸዳል፣ ክፍሉንም ያስረክባል።',
+    'What must be ready before installation?': 'ከመግጠም በፊት ምን መዘጋጀት አለበት?',
+    'Finished walls, a level floor, and the electricity and water points in place.': 'የተጠናቀቁ ግድግዳዎች፣ ቀጥ ያለ ወለል፣ እና የኤሌክትሪክና የውሃ መስመሮች በቦታቸው።',
+    'Are the worktop, sink and appliances included?': 'ወርክቶፑ፣ ሲንኩና የኤሌክትሪክ ዕቃዎቹ ተካትተዋል?',
+    'Stone worktops, appliances, sinks, taps and LED strips are included when they are listed on your proforma.':
+        'የድንጋይ ወርክቶፖች፣ የኤሌክትሪክ ዕቃዎች፣ ሲንኮች፣ ቧንቧዎችና የLED መብራቶች የሚካተቱት በፕሮፎርማዎ ላይ ከተዘረዘሩ ነው።',
+    'How do I start?': 'እንዴት እጀምራለሁ?',
+    'Call 0963 999 992, write to us on Telegram, or book a measured visit on this website. We come, measure every wall, window and pipe, and draw your room in 3D.':
+        'ወደ 0963 999 992 ይደውሉ፣ በቴሌግራም ይጻፉልን፣ ወይም በዚህ ድረ-ገጽ የልኬት ጉብኝት ይያዙ። መጥተን እያንዳንዱን ግድግዳ፣ መስኮትና ቱቦ እንለካለን፣ ክፍልዎንም በ3D እንስላለን።',
 }
 
 # the scripts' words (js/plan.js, js/site.js, js/rooms3d.js) -> js/am.js

@@ -10,7 +10,7 @@ import hashlib, json, os, re, shutil, subprocess, sys, tempfile, glob, urllib.re
 HERE_T = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE_T)
 PROJ = 'kleverkuche-site'
-FILES = ['index.html', 'plan', 'work', 'am', 'kitchens', 'wardrobes', 'closets', 'tv-units', 'colours', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
+FILES = ['index.html', 'plan', 'work', 'am', 'kitchens', 'wardrobes', 'closets', 'tv-units', 'colours', 'questions', 'llms.txt', '42021b5e888a1694ff22c1c41a6d3057.txt', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
          'favicon-512x512.png', 'apple-touch-icon.png', 'site.webmanifest', 'robots.txt', 'sitemap.xml', 'google2837aec078c12402.html']
 
 

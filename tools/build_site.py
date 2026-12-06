@@ -75,6 +75,43 @@ STEPS = [('Visit & measure', 'We visit, measure every wall, window and pipe, and
          ('3D design', 'The room is drawn in 3D with its cabinets, colours and handles.'),
          ('Clear proforma', 'A picture and a price for every cabinet, and a phone link to approve it.'),
          ('Build & install', 'Cut, edged and labelled in our workshop; installed, levelled and cleaned up by our team.')]
+# THE QUESTIONS PAGE (/questions/, 2026-12-06): what a visitor -- or a search engine, or an AI chat asked "who makes
+# kitchens in Addis Ababa?" -- reads as plain answers, also as FAQPage data. Only facts already on the site or the
+# proforma's terms: NO years in business, NO warranty, NO delivery days, NO prices until the owner gives them.
+QUESTIONS = [
+    ('About Klever', 'Who we are, <em>what we make.</em>', [
+        ('Who makes kitchen cabinets to measure in Addis Ababa?',
+         'Klever Küche, the kitchen and furniture brand of Klever Addis Trading PLC, a licensed furniture maker in Bole, Addis Ababa. We design kitchens, wardrobes, walk-in closets and TV units in 3D, build them in our own workshop and install them with our own team.', None),
+        ('What does Klever make?',
+         'Straight, L-shaped, U-shaped and island kitchens; wardrobes with board, sliding or aluminium-glass doors; walk-in closets; TV units and media walls; laundry units and open shelving. Every piece is made to the measure of your walls.', None),
+        ('Where is Klever, and where do you install?',
+         'Our office is in Bole, Woreda 05, Addis Ababa. We measure, deliver and install in Addis Ababa.',
+         ('https://maps.app.goo.gl/7geuKcKotCQ1e8WW8', 'Bole, Woreda 05, Addis Ababa · open in Google Maps')),
+        ('Can I see rooms Klever has built?',
+         "Yes. Real Klever orders are on this website in live 3D, cabinet by cabinet, the way our clients see them before they sign. The clients' names and prices are left out.",
+         ('../work/', 'See them build in 3D'))]),
+    ('Design and price', 'See it first, <em>then decide.</em>', [
+        FAQ[0] + (None,),
+        ('Can I plan my room myself online?',
+         'Yes. On the planner you choose the room, type the length of your walls and pick the colours, and real Klever cabinets stand in 3D. Send us the plan and we call you to book a measured visit.',
+         ('../plan/', 'Plan your room in 3D')),
+        FAQ[1] + (None,),
+        ('Which colours can I choose?',
+         'More than 60 board colours: Super Matt, high gloss UV, wood, stone and linen looks, each with its Klever code. A screen never shows a colour exactly, so we bring the real samples to your visit.',
+         ('../colours/', 'Board colours')),
+        ('What about corners, drawers and handles?',
+         'Blind corners and L corner units, so nothing is lost in the corner; one, two or three drawers in a unit with soft-close runners; a handleless finger channel, push-to-open, or the handles you choose.', None)]),
+    ('Order and installation', 'From signing <em>to the finished room.</em>', [
+        ('How do I pay?', 'Half when you sign, the other half before production starts. Production starts once both are paid.', None),
+        ('What happens after I sign?',
+         'You sign the drawings before production; a change after signing is priced again. Every part is then cut, edged and labelled in our workshop, and our team installs, levels and adjusts every door and drawer, cleans up and hands the room over.', None),
+        ('What must be ready before installation?', 'Finished walls, a level floor, and the electricity and water points in place.', None),
+        ('Are the worktop, sink and appliances included?',
+         'Stone worktops, appliances, sinks, taps and LED strips are included when they are listed on your proforma.', None),
+        ('How do I start?',
+         'Call 0963 999 992, write to us on Telegram, or book a measured visit on this website. We come, measure every wall, window and pipe, and draw your room in 3D.',
+         ('../#book', 'Book a measured visit'))]),
+]
 
 
 def nav(base, cur):
@@ -141,13 +178,13 @@ def product(slug, d, jobs):
 </div></section>
 <section class="pq" aria-labelledby="pf-h"><div class="wrap pqw">
   <div><p class="eyebrow">Questions</p><h2 class="h2 sm" id="pf-h">Good to know.</h2></div>
-  <div class="faq">%(faq)s</div>
+  <div class="faq">%(faq)s<p><a href="../questions/">All questions <span class="ar">→</span></a></p></div>
 </div></section>
 <section class="pc"><div class="wrap pcw"><h2 class="h2 sm">See yours <em>before it is built.</em></h2>
   <div class="ctas"><a class="btn btn-gold" href="../plan/#room=%(room)s">%(plan)s <span class="ar">→</span></a><a class="btn btn-line" href="../#book">Book a measured visit</a></div></div></section>
 </main>
 <footer>
-  <nav class="fpages" aria-label="Pages"><a href="../kitchens/">Kitchens</a><a href="../wardrobes/">Wardrobes</a><a href="../closets/">Walk-in closets</a><a href="../tv-units/">TV units</a><a href="../colours/">Board colours</a><a href="../plan/">Plan your room</a><a href="../work/">Real rooms</a></nav>
+  <nav class="fpages" aria-label="Pages"><a href="../kitchens/">Kitchens</a><a href="../wardrobes/">Wardrobes</a><a href="../closets/">Walk-in closets</a><a href="../tv-units/">TV units</a><a href="../colours/">Board colours</a><a href="../plan/">Plan your room</a><a href="../work/">Real rooms</a><a href="../questions/">Questions</a></nav>
   <div class="wrap row">
     <span>© 2026 Klever Addis Trading PLC · Klever Küche · TIN 0092577661</span>
     <span class="soc"><a href="https://t.me/Klever_Kuche" target="_blank" rel="noopener">Telegram</a><a href="https://www.instagram.com/klever.kuche" target="_blank" rel="noopener">Instagram</a><a href="https://www.tiktok.com/@kleverkuche24" target="_blank" rel="noopener">TikTok</a></span>
@@ -182,6 +219,41 @@ def colours_page():
             '<p class="lead">Fronts and bodies in Super Matt, high gloss UV, wood, stone and linen looks. Tell us the code and we know the board. A screen never shows a colour exactly: we bring the real samples to your visit.</p>'
             '<div class="ctas"><a class="btn btn-gold" href="../plan/">Try them on your room in 3D <span class="ar">→</span></a><a class="btn btn-line" href="../#book">Book a measured visit</a></div></div></header>'
             '<div class="wrap cwrap">' + groups + '</div></main>')
+    return page[:a] + body + page[b + len('</main>'):]
+
+
+def faq_ld(pairs):
+    """schema.org FAQPage of (question, answer) pairs, for the page's <head>."""
+    ld = {'@context': 'https://schema.org', '@type': 'FAQPage',
+          'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in pairs]}
+    return '<script type="application/ld+json">%s</script>\n' % json.dumps(ld, ensure_ascii=False, separators=(',', ':'))
+
+
+def qa_pairs():
+    return [(q, a) for _, _, qs in QUESTIONS for q, a, _ in qs]
+
+
+def questions_page():
+    d = dict(title='Kitchens and wardrobes in Addis Ababa: questions answered | Klever Küche',
+             desc='Straight answers about made-to-measure kitchens, wardrobes, walk-in closets and TV units in Addis Ababa: who builds them, and how the design, price, payment and installation work at Klever Küche.',
+             img='kitchen.jpg')
+    page = product('questions', dict(DATA['kitchens'], **d), [])
+    page = page.replace('</head>', faq_ld(qa_pairs()) + '</head>', 1)
+    a = page.index('<main id="main">'); b = page.index('</main>')
+    secs = ''
+    for eyebrow, h2, qs in QUESTIONS:
+        items = ''.join('<details><summary>%s</summary><p>%s</p>%s</details>'
+                        % (q, ans, '<p><a href="%s"%s>%s <span class="ar">→</span></a></p>' % (link[0], ' target="_blank" rel="noopener"' if link[0].startswith('http') else '', link[1]) if link else '')
+                        for q, ans, link in qs)
+        secs += ('<section class="pq" aria-label="%s"><div class="wrap pqw"><div><p class="eyebrow">%s</p><h2 class="h2 sm">%s</h2></div>'
+                 '<div class="faq">%s</div></div></section>' % (eyebrow, eyebrow, h2, items))
+    body = ('<main id="main"><header class="ph2"><div class="wrap"><p class="eyebrow">Questions</p>'
+            '<h1 class="h2">Kitchens and wardrobes in Addis Ababa, <em>your questions answered.</em></h1>'
+            '<p class="lead">What people ask before they order a kitchen, a wardrobe or a closet from Klever Küche. Your question is not here? Call 0963 999 992 or write to us on Telegram.</p>'
+            '<div class="ctas"><a class="btn btn-gold" href="../plan/">Plan your room in 3D <span class="ar">→</span></a><a class="btn btn-line" href="../#book">Book a measured visit</a></div></div></header>'
+            + secs +
+            '<section class="pc"><div class="wrap pcw"><h2 class="h2 sm">See yours <em>before it is built.</em></h2>'
+            '<div class="ctas"><a class="btn btn-gold" href="../plan/">Plan your room in 3D <span class="ar">→</span></a><a class="btn btn-line" href="../#book">Book a measured visit</a></div></div></section></main>')
     return page[:a] + body + page[b + len('</main>'):]
 
 
@@ -240,6 +312,9 @@ def main(todo):
     os.makedirs(os.path.join(SITE, 'colours'), exist_ok=True)
     open(os.path.join(SITE, 'colours/index.html'), 'w', encoding='utf-8', newline='\n').write(colours_page())
     pages.append('colours/index.html')
+    os.makedirs(os.path.join(SITE, 'questions'), exist_ok=True)
+    open(os.path.join(SITE, 'questions/index.html'), 'w', encoding='utf-8', newline='\n').write(questions_page())
+    pages.append('questions/index.html')
     D = {site_text.norm(k): v for k, v in am_text.PAGES.items()}
     missing = set()
     for p in pages:
@@ -247,6 +322,10 @@ def main(todo):
         en = head_bits(p, 'en', src)
         open(os.path.join(SITE, p), 'w', encoding='utf-8', newline='\n').write(en)
         am = head_bits(p, 'am', to_am(p, en, D, missing))
+        if p == 'questions/index.html':   # the translator leaves <script> alone: the FAQ data gets its Amharic here
+            pairs = [(D.get(site_text.norm(q)), D.get(site_text.norm(a))) for q, a in qa_pairs()]
+            if all(q and a for q, a in pairs):
+                am = am.replace(faq_ld(qa_pairs()), faq_ld(pairs), 1)
         out = os.path.join(SITE, am_path(p))
         os.makedirs(os.path.dirname(out), exist_ok=True)
         open(out, 'w', encoding='utf-8', newline='\n').write(am)
