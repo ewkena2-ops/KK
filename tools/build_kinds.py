@@ -51,12 +51,29 @@ def named(geom):
     for b in boxes:   # a built-in appliance stays 2 mm inside the cabinet's outer faces (no flicker)
         if b[7] in ('Microwave', 'Oven'):
             b[0] += 2; b[3] -= 2; b[4] -= 2
+    # AN L CORNER'S BOARDS ARE L-SHAPED: the catalogue gives each as its outer box, a full square whose front quarter
+    # would stand out through the doors into the room. Its open corner is x < ix, y < iy (the two end panels' fronts);
+    # a board over it becomes its two arms.
+    ends = {b[7]: b for b in boxes if b[7] in ('Corner End Left', 'Corner End Right')}
+    ix = iy = None
+    if len(ends) == 2:
+        ix, iy = ends['Corner End Right'][0], ends['Corner End Left'][1]
+        for b in [b for b in boxes if b[6] not in 'fgh' and b[0] < ix and b[1] < iy and b[3] > ix and b[4] > iy]:
+            boxes.insert(boxes.index(b) + 1, [ix, b[1], b[2], b[3], iy, b[5], b[6], b[7]])
+            b[1] = iy
     cx0 = min(b[0] for b in boxes); cx1 = max(b[3] for b in boxes)
     depth = max(b[4] for b in boxes)
     door_boxes = [b for b in boxes if b[7].startswith('Door') and b[6] in 'fg']
     drawer_fronts = [b for b in boxes if b[7].startswith('Drawer ') and b[6] == 'f' and 'Box' not in b[7]]
     doors, drawers, dmap, parts = [], [], {}, []
     for b in door_boxes:
+        if ix is not None and abs(b[3] - ix) < 2 and b[4] - b[1] > b[3] - b[0]:
+            # an L corner's second door faces across (along y): it hangs on its outer end (y0) and swings out over the
+            # open corner, to 50 degrees so it clears the first door opened beside it. [2] = y + 18: the engine puts
+            # every hinge line 18 mm in front of [2]
+            doors.append([round(b[0]), 0.6, round(b[1]) + 18, round(b[2]), round(b[5])])
+            dmap[id(b)] = len(doors) - 1
+            continue
         mid = (b[0] + b[3]) / 2
         n_side = len([d for d in door_boxes if abs(d[2] - b[2]) < 5])
         left = (mid < (cx0 + cx1) / 2) if n_side > 1 else True

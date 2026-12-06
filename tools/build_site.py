@@ -211,7 +211,7 @@ def head_bits(page, lang, src):
     # the switch to the other language's twin of THIS page
     other = ('../' * (depth(page) + 1)) + page[:-len('index.html')] if lang == 'am' else ('../' * depth(page)) + 'am/' + page[:-len('index.html')]
     sw = ('<a class="lang" href="%s" hreflang="en" lang="en">EN</a>' if lang == 'am' else '<a class="lang" href="%s" hreflang="am" lang="am">አማ</a>') % (other or './')
-    s = re.sub(r'<a class="lang"[^>]*>[^<]*</a>', '', s)
+    s = re.sub(r'\n(?:[ \t]*\n)*[ \t]*<a class="lang"[^>]*>[^<]*</a>', '', s)   # its line too (a blank line a build, else)
     s = s.replace('<a class="tel" href', sw + '\n    <a class="tel" href', 1)
     return s
 

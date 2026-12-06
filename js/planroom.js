@@ -90,7 +90,10 @@
           var last = spans[spans.length - 1];
           if (last && Math.abs(last[1] - p.x) < 2 && last[2] === p.h) { last[1] = p.x + p.w; } else { spans.push([p.x, p.x + p.w, p.h]); }
         });
-        if (wi > 0 && spans.length && opts.carry && opts.carry[wi]) { spans[0][0] = Math.min(spans[0][0], 0); }
+        // after a corner the last wall's worktop already runs into the corner, 600 out from that wall: this wall's top
+        // starts there (an L corner's return reaches 900, a blind one 550 -- no gap over the corner, no doubled stone)
+        var turn = wi > 0 && lay[wi - 1].placed.some(function (p) { return p.y === 0 && p.h <= 1200 && p.kind.corner; });
+        if (turn && spans.length && spans[0][0] <= 1200) { spans[0][0] = 600; }
         spans.forEach(function (s) {
           var sp = toWorld(rw, s[0], s[1], 0, 600);
           parts.push([sp.x0, -sp.z1, s[2], sp.x1, -sp.z0, s[2] + 20, 'stone', -1, 0, -1]);

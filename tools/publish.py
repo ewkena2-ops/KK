@@ -105,7 +105,7 @@ def deploy(branch):
     # run from the temp folder's parent: a wrangler.toml / wrangler.jsonc in the cwd would turn this into a Workers deploy
     r = subprocess.run(['node', wrangler(), 'pages', 'deploy', out, '--project-name', PROJ, '--branch', branch, '--commit-dirty=true'],
                        cwd=os.path.dirname(out), capture_output=True, text=True, encoding='utf-8', errors='replace')
-    print((r.stdout + r.stderr)[-1500:])
+    print((r.stdout + r.stderr)[-1500:].encode('ascii', 'replace').decode('ascii'))   # wrangler's emoji vs a cp1252 console
     shutil.rmtree(out, ignore_errors=True)
     return r.returncode
 
