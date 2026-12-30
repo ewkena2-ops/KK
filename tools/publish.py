@@ -35,7 +35,7 @@ def stamp():
     for p in sorted(glob.glob('css/*.css', root_dir=SITE)) + sorted(glob.glob('js/*.js', root_dir=SITE)) + sorted(glob.glob('img/tex/*.jpg', root_dir=SITE)) + sorted(glob.glob('work/*.js*', root_dir=SITE)) + sorted(glob.glob('work/*.jpg', root_dir=SITE)) + sorted(glob.glob('rooms/*', root_dir=SITE)):
         p = p.replace(os.sep, '/')
         v[p] = h(p)
-    dyn = {k: x for k, x in v.items() if k in ('js/three.min.js', 'js/rooms-data.js', 'js/rooms3d.js', 'js/story3d.js', 'js/story_room.js', 'js/story_walk.js', 'js/rooms-live.js') or k.startswith(('img/tex/', 'work/', 'rooms/'))}
+    dyn = {k: x for k, x in v.items() if k in ('js/three.min.js', 'js/rooms-data.js', 'js/rooms3d.js', 'js/story3d.js', 'js/story_room.js', 'js/story_walk.js', 'js/rooms-live.js', 'js/plan-live.js') or k.startswith(('img/tex/', 'work/', 'rooms/'))}
     tag = '<script>window.KK_V=' + json.dumps(dyn, separators=(',', ':')) + ';</script>'
     for page in PAGES:
         ix = os.path.join(SITE, page)

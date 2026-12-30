@@ -74,9 +74,16 @@ OURS = [
     ('fin: b.g || METAL_ROLE[b.r] ? "" : b.f };', 'fin: b.g || METAL_ROLE[b.r] ? "" : b.f, slot: b.g ? "" : b.t || "" };'),
     ('m.userData = { op0: base.opacity, tr0: base.transparent };', 'm.userData = { op0: base.opacity, tr0: base.transparent, slot: (base.userData || {}).slot || "" };'),
     ('      lastXY = [p.x, p.y];\n', """      lastXY = [p.x, p.y];
-      if (opt.leaf) { place(); cam.updateMatrixWorld(true); openLeaf(castAt(p.x, p.y)); }
+      if (opt.leaf) { place(); cam.updateMatrixWorld(true); var hit = castAt(p.x, p.y); openLeaf(hit); if (opt.onTap) { opt.onTap(entOf(hit)); } }
 """),
-    ('    function openOne(j) {\n', """    function openLeaf(hit) {
+    # /plan/ lights its room in the visitor's own browser (js/plan-live.js): no studio light for it, a tap says which cabinet,
+    # a cabinet picked wears a gold frame, and the camera stays where it was when the room is made again
+    ('    S.environment = studioEnvironment(R);\n', '    S.environment = opt.noEnv ? null : studioEnvironment(R);\n'),
+    ('    function openOne(j) {\n', """    function entOf(hit) {
+      for (var o = hit && hit.object; o; o = o.parent) { for (var i = 0; i < ents.length; i++) { if (ents[i] && (ents[i].anim === o || ents[i].grp === o)) { return i; } } }
+      return -1;
+    }
+    function openLeaf(hit) {
       var go = function (mv, to, wait) { mv.anim = { from: mv.p, to: to, delay: wait, dur: mv.def.pair ? 1800 : (mv.def.rot ? 1050 : 820), t: 0 };
         if (reduced) { mv.p = to; mv.anim = null; applyMover(mv); } else if (moving.indexOf(mv) < 0) { moving.push(mv); } };
       var on = function (mv) { return (mv.anim ? mv.anim.to : mv.p) > 0.5; };
@@ -106,19 +113,42 @@ OURS = [
         captureRoom(); shadowsDirty = true; kick();
         return seen.length;
       },
+      mark: function (i) {
+        if (MARK) { S.remove(MARK); MARK.geometry.dispose(); MARK.material.dispose(); MARK = null; }
+        if (ents[i]) {
+          MARK = new THREE.Box3Helper(new THREE.Box3().setFromObject(ents[i].grp).expandByScalar(8), new THREE.Color(0.93, 0.62, 0.16));
+          MARK.material.depthTest = false; MARK.renderOrder = 9; S.add(MARK);
+        }
+        kick();
+      },
+      stay: function (v) {
+        if (!v) { return { t: cur.t.clone(), az: cur.az, el: cur.el, r: cur.r * zoomF, touched: touched }; }
+        cur.t.copy(v.t); cur.az = v.az; cur.el = v.el; cur.r = v.r; zoomF = zoomTo = 1; glide = null; touched = true; sway.on = false; kick();
+      },
       kick: kick
     };
 """),
+    ('    var roomBox = null;\n', '    var roomBox = null, MARK = null;\n'),
 ]
 
 # ...and the evening's light is the lamps' own: warm (only the showroom's rooms have an evening)
 WARM = [('* lightMapIntensity * uEve; }', '* lightMapIntensity * vec3( 1.12, 0.88, 0.6 ) * uEve; }')]
+# in the evening the small ceiling lights burn: the engine works them out for a walk-in only, the site for every room it
+# lights itself (tools/build_showroom.py here, /plan/ in the visitor's browser), and darker than the day
+EVE = [('lamp: (r.lamps || []).map(', 'lamp: ((r.lamps || []).length ? r.lamps : r.spots || []).map('),
+       ('if (S.lamp.length) {\n          var lw = R.white', 'if (S.lamp.length && (R.r.lamps || []).length) {\n          var lw = R.white'),
+       ('x = expo[k][sunny ? 0 : 1] / Math.PI', 'x = expo[k][sunny ? 0 : 1] / Math.PI * (sunny ? (window.KK_DAY || 1) : (window.KK_EVE || 0.55))')]
+# ...and while a visitor's browser works a light out, the page stays free for the finger (the helpers do it all, unless there
+# are none), and a light nobody waits for any more can be stopped
+FREE = [('          ch.port2.postMessage(0);\n        },', '          if (!ws.length) { ch.port2.postMessage(0); }\n        },'),
+        ('got(j, me[op].apply(null, jobs[j])); };\n', 'got(j, me[op].apply(null, jobs[j])); if (!ws.length) { ch.port2.postMessage(0); } };\n'),
+        ('      var t0 = Date.now(), info = { workers: cr.n', '      opt.crew = cr;\n      var t0 = Date.now(), info = { workers: cr.n')]
 
 
 def engine(shared):
     for f in ENGINE:
         s = bare(read(os.path.join(shared, f)))
-        for a, b in OURS if f == 'story3d.js' else WARM if f == 'story_room.js' else []:
+        for a, b in OURS if f == 'story3d.js' else WARM + EVE + FREE if f == 'story_room.js' else []:
             assert s.count(a) == 1, (f + ' of the plugin has changed here', s.count(a), a)
             s = s.replace(a, b)
         put(os.path.join(SITE, 'js', f), HEAD % f + s)

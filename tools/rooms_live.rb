@@ -1,11 +1,12 @@
 # The four rooms of the home page's showroom, built by the plugin itself (the shop's own cabinet builder and the
 # proforma's own road from a cabinet to its 3D, core/story_render.rb) from the catalogue's own designs -- so the home page
 # shows what a client's proforma shows. Called by tools/build_showroom.py, which lights them and paints them.
-#   ruby tools/rooms_live.rb <kk-light folder> <range_specs.json> <out.json>
+#   ruby tools/rooms_live.rb <kk-light folder> <range_specs.json> <out.json> [<kinds.json>]
+# <kinds.json>: every catalogue cabinet the same way, for the rooms a visitor plans on /plan/ (js/plan-live.js).
 # A front (or an open closet's body) is told as the slot 'A' or 'B': the two colours a visitor picks.
 require 'json'
 require 'stringio'
-LIGHT, SPECS, OUT = ARGV
+LIGHT, SPECS, OUT, KINDS = ARGV
 load File.join(LIGHT, 'tests', 'env.rb')
 %w[core/hidden_shell core/license core/job_info core/shop_info].each { |f| load "#{K}/#{f}.rb" }
 load "#{K}/core/cabinet_schedule_collector.rb" unless defined?(KleverKuche::CabinetScheduleCollector)
@@ -132,3 +133,16 @@ rooms << room('tv', ['TV unit', 'Louver wall'], { 'art' => 1, 'led' => 1 }, [[1,
 end
 File.write(OUT, JSON.generate(rooms))
 rooms.each { |q| puts "#{q['key'].ljust(9)} #{q['insts'].length} cabinets, #{q['insts'].sum { |i| i['p'].length }} boards, A #{q['insts'].sum { |i| i['p'].count { |b| b[11] == 'A' } }} B #{q['insts'].sum { |i| i['p'].count { |b| b[11] == 'B' } }}, opens #{q['insts'].sum { |i| i['p'].count { |b| !b[15].to_s.empty? } }}" }
+
+if KINDS
+  cut = ->(v) { v.is_a?(Float) ? (v == v.round ? v.round : v.round(1)) : v }
+  kinds = RANGE.keys.to_h do |name|
+    p = rows(name, 'A', carcass: 'B').reject { |b| %w[bracket catch].include?(b[7]) }
+    p.each { |b| b[6], b[11] = '#efeeea', '' if b[11] == 'B' && %w[back drawer_box].include?(b[7]) }   # backs and drawer boxes stay white
+    w = RANGE[name]['width'].to_f
+    p << rail(w) if name =~ /Open Hanging/ && w.positive?
+    [name, p.map { |b| b.map(&cut) }]
+  end
+  File.write(KINDS, JSON.generate(kinds))
+  puts "kinds     #{kinds.length} cabinets, #{kinds.sum { |_, p| p.length }} boards"
+end

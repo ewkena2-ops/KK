@@ -1166,7 +1166,7 @@
                 nf: nf, fo: new Float32Array(nf * 3), fu: new Float32Array(nf * 3), fv: new Float32Array(nf * 3), fn: new Float32Array(nf * 3), fs: new Float32Array(nf * 2),
                 ft: new Int32Array(nf * 3), fp: new Int32Array(nf * 3), fa: new Float32Array(nf * 3), fm: new Uint8Array(nf), mv: new Uint8Array(nf), sh: new Uint8Array(nf),
                 room: { u0: r.u0, u1: r.u1, v0: r.v0, v1: r.v1, h: r.h }, shell: R.shell, win: [], sun: null,
-                lamp: (r.lamps || []).map(function (p) { return [p[0], p[1], r.h - 12, K.lampE, K.lampE, K.lampE, 0, 0, 0]; }) };
+                lamp: ((r.lamps || []).length ? r.lamps : r.spots || []).map(function (p) { return [p[0], p[1], r.h - 12, K.lampE, K.lampE, K.lampE, 0, 0, 0]; }) };
       var rr = [];
       R.faces.forEach(function (f, i) {
         for (var k = 0; k < 3; k++) { S.fo[i * 3 + k] = f.o[k]; S.fu[i * 3 + k] = f.u[k]; S.fv[i * 3 + k] = f.v[k]; S.fn[i * 3 + k] = f.n[k]; S.fa[i * 3 + k] = f.alb[k]; }
@@ -1241,7 +1241,7 @@
           var got = function (j, r) { take(j, r); if (--left === 0 && !dead) { dead = true; ch.port1.close(); done(); } };
           ws.forEach(function (x) {
             x.w.onmessage = function (e) { got(e.data.j, e.data.r); give(x); };
-            x.w.onerror = function () { var j = x.job; ws = ws.filter(function (y) { return y !== x; }); got(j, me[op].apply(null, jobs[j])); };
+            x.w.onerror = function () { var j = x.job; ws = ws.filter(function (y) { return y !== x; }); got(j, me[op].apply(null, jobs[j])); if (!ws.length) { ch.port2.postMessage(0); } };
             give(x);
           });
           ch.port1.onmessage = function () {
@@ -1250,7 +1250,7 @@
             else { var x = 0; for (var i = 0; i < 400000; i++) { x += Math.sqrt(i); } ch.x = x; }
             if (!dead) { ch.port2.postMessage(0); }
           };
-          ch.port2.postMessage(0);
+          if (!ws.length) { ch.port2.postMessage(0); }
         },
         end: function () { ws.forEach(function (x) { x.w.terminate(); }); if (url) { URL.revokeObjectURL(url); } }
       };
@@ -1262,6 +1262,7 @@
     }
     function bake(D, C, opt, done) {
       var cr = crew(opt.workers === undefined ? Math.max(1, Math.min(7, (navigator.hardwareConcurrency || 4) - 1)) : opt.workers);
+      opt.crew = cr;
       var t0 = Date.now(), info = { workers: cr.n, faces: 0, boxes: 0 }, kinds = [], SC = C.rooms.map(function (R) { return sceneOf(R); }), res = [];
       SC.forEach(function (S) { info.faces += S.nf; info.boxes += S.nb; });
       var mark = function (n) { info[n] = Date.now() - t0; };
@@ -1634,7 +1635,7 @@
           if (f.m === SHELL && Math.abs(f.n[2]) < 0.5) { for (var z = 0, dark = 0, sum = 0, N = f.tw * f.th; z < N; z++) { sum += T[(o + z) * 7 + 1]; } for (z = 0; z < N; z++) { if (T[(o + z) * 7 + 1] < 0.03 * sum / N) { dark++; } } info.black = (info.black || 0) + dark; }
         });
         R.white = whiteOf(R, S, T);
-        if (S.lamp.length) {
+        if (S.lamp.length && (R.r.lamps || []).length) {
           var lw = R.white.map(function (x) { return 1 / x; });
           for (var q = 0; q < T.length; q += 7) { var y = T[q + 4] * 0.2126 + T[q + 5] * 0.7152 + T[q + 6] * 0.0722; for (var c = 0; c < 3; c++) { T[q + c] += y * K.lamp[c] * lw[c]; T[q + 4 + c] = 0; } }
           S.lamp = []; info.lamps = (info.lamps || 0) + 1;
@@ -1667,7 +1668,7 @@
         var g = cv.getContext("2d"), im = g.createImageData(at.w, at.h), d = im.data, MAX = K.max;
         for (var a = 3; a < d.length; a += 4) { d[a] = 255; }
         C.rooms.forEach(function (R, k) {
-          var T = res[k].T, S = res[k].S, x = expo[k][sunny ? 0 : 1] / Math.PI, wb = sunny ? expo[k][2] : [1, 1, 1], first = {};
+          var T = res[k].T, S = res[k].S, x = expo[k][sunny ? 0 : 1] / Math.PI * (sunny ? (window.KK_DAY || 1) : (window.KK_EVE || 0.55)), wb = sunny ? expo[k][2] : [1, 1, 1], first = {};
           R.faces.forEach(function (f, i) {
             if (!f.kind || f.kind === BACK) { return; }
             first[i] = tint.length;

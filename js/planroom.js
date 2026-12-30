@@ -19,6 +19,12 @@
       default: return { x0: rw.sx + v0, x1: rw.sx + v1, z0: rw.sz - u1, z1: rw.sz - u0 };
     }
   }
+  // the same place as a matrix (x right, y into the back wall, z up): how the lit room (plan-live.js) stands a cabinet
+  function stand(rw, u, deep, up) {
+    var t = [[1, 0], [0, -1], [-1, 0], [0, 1]][rw.dir];
+    var x = [rw.sx + u, rw.sx - deep, rw.sx - u, rw.sx + deep][rw.dir], y = [-rw.sz - deep, -rw.sz - u, -rw.sz + deep, -rw.sz + u][rw.dir];
+    return [t[0], t[1], 0, 0, -t[1], t[0], 0, 0, 0, 0, 1, 0, x, y, up, 1];
+  }
   function walls(shape, lay) {
     var lens = lay.map(function (w) { return Math.max(w.len, w.run); });
     var s = startOf(shape, lens), x = s.x, z = s.z, out = [];
@@ -42,6 +48,7 @@
         var k = p.kind, ci = cabs.length, ymax = 0, d0 = doors.length, r0 = drawers.length;
         cabs.push({ key: k.key, name: k.name, wall: wi, i: p.i, x: p.x, sig: k.key + '@' + wi + ':' + p.x });
         k.parts.forEach(function (q) { if (q[4] > ymax) { ymax = q[4]; } });
+        cabs[ci].m = stand(rw, p.x, ymax, p.y); cabs[ci].type = k.type; cabs[ci].w = k.w;
         k.parts.forEach(function (q) {
           var sp = toWorld(rw, p.x + q[0], p.x + q[3], ymax - q[4], ymax - q[1]);
           var mov = q[7], mid = q[8];

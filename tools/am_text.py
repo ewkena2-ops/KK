@@ -349,6 +349,7 @@ JS = {
     'We will call you on {p} to agree the day.': 'ቀኑን ለመወሰን በ{p} እንደውልልዎታለን።', 'We already have your requests for today. Please call 0963 999 992.': 'የዛሬ ጥያቄዎችዎ ደርሰውናል። እባክዎ ወደ 0963 999 992 ይደውሉ።',
     'Please check your name, phone and sub-city.': 'እባክዎ ስምዎን፣ ስልክዎንና ክፍለ ከተማዎን ያረጋግጡ።',
     'It did not send: the connection failed. Please call 0963 999 992 or write to us on Telegram @Klever_Kuche.': 'አልተላከም፦ ግንኙነቱ ተቋርጧል። እባክዎ ወደ 0963 999 992 ይደውሉ ወይም በቴሌግራም @Klever_Kuche ይጻፉልን።',
+    'Lighting your room…': 'ክፍልዎን በማብራት ላይ…',
     'Walk inside': 'ወደ ውስጥ ግባ', 'From outside': 'ከውጭ ተመልከት', 'Open all': 'ሁሉንም ክፈት', 'Close all': 'ሁሉንም ዝጋ', 'Daylight': 'ቀን', 'Evening': 'ምሽት',
     'A': 'ሀ', 'B': 'ለ', 'C': 'ሐ',
 }

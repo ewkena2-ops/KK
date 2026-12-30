@@ -3,6 +3,7 @@
 # The light is kept apart from the boards' colours, so a visitor changes a colour and the light stays (js/rooms-live.js).
 #   python tools/build_showroom.py               all four
 #   python tools/build_showroom.py kitchen tv    only these
+#   python tools/build_showroom.py kinds         only rooms/kinds.json: every catalogue cabinet, for the planner (/plan/)
 import base64, io, json, os, subprocess, sys, tempfile, time
 import light_rooms as L
 
@@ -13,11 +14,6 @@ RUBY = r'C:\Ruby32-x64\bin\ruby.exe'
 OUT = os.path.join(SITE, 'rooms')
 # the colours a room opens in: A = fronts (or the open closet's boards), B = the accent
 FIRST = {'kitchen': ['KKSM-06', 'KKSW-01'], 'wardrobe': ['KKSM-03', 'KKSW-02'], 'closet': ['KKSW-01', 'KKUV-14'], 'tv': ['KKSW-07', 'KKSW-04']}
-# in the evening the small ceiling lights burn: the engine works them out for a walk-in only, here for every room
-EVE = [('lamp: (r.lamps || []).map(', 'lamp: ((r.lamps || []).length ? r.lamps : r.spots || []).map('),
-       ('if (S.lamp.length) {\n          var lw = R.white', 'if (S.lamp.length && (R.r.lamps || []).length) {\n          var lw = R.white'),
-       # (an evening is darker than the day: the engine would show both equally bright)
-       ('x = expo[k][sunny ? 0 : 1] / Math.PI', 'x = expo[k][sunny ? 0 : 1] / Math.PI * (sunny ? 1 : (window.KK_EVE || 0.55))')]
 DIM = {'closet': 0.4}        # (a small room with its lamps close by is bright soon enough)
 
 
@@ -40,19 +36,40 @@ def tile(c):
     return {'u': 'data:image/jpeg;base64,' + base64.b64encode(raw).decode(), 'mm': 600, 'g': 'x'}
 
 
+def kinds(real):
+    # the planner's cabinets by their key; one the catalogue has no design of keeps the sales sheet's own boards
+    t = L.read(os.path.join(SITE, 'js', 'kinds-data.js'))
+    d = json.JSONDecoder().raw_decode(t[t.index('{'):])[0]
+    role = {'F': 'drawer', 'back': 'back', 'drawer': 'drawer_box', 'belt': 'gola', 'handle': 'handle', 'glass': 'door', 'leg': 'leg', 'steel': 'leg', 'oven': 'appliance'}
+    out, plain = {}, []
+    for k in d['kinds']:
+        if k['name'] in real:
+            out[k['key']] = real[k['name']]
+            continue
+        plain.append(k['name'])
+        out[k['key']] = [p[:6] + [{'F': '#cccccc', 'C': '#cccccc'}.get(d['mats'][p[6]], '#3c3c40' if role.get(d['mats'][p[6]]) in ('leg', 'gola') else '#efeeea'),
+                                  role.get(d['mats'][p[6]], 'carcass'), '', '', 0, {'F': 'A', 'C': 'B'}.get(d['mats'][p[6]], ''), '', 'Part %d' % i, 'matt', '', -1]
+                         for i, p in enumerate(k['parts'])]
+    assert not [k for k in out if not out[k]], 'a cabinet without boards'
+    s = json.dumps(out, separators=(',', ':'), ensure_ascii=False)
+    L.put(os.path.join(OUT, 'kinds.json'), s)
+    print('kinds.json', len(out), 'cabinets', len(s) // 1024, 'KB; from the sales sheet:', plain)
+
+
 def main(only):
     os.makedirs(OUT, exist_ok=True)
     cols = colours()
     by = {c[0]: c for c in cols}
     with tempfile.TemporaryDirectory(prefix='kk_showroom_') as tmp:
         f = os.path.join(tmp, 'rooms.json')
-        subprocess.run([RUBY, os.path.join(SITE, 'tools', 'rooms_live.rb'), LIGHT, SPECS, f], check=True)
+        subprocess.run([RUBY, os.path.join(SITE, 'tools', 'rooms_live.rb'), LIGHT, SPECS, f, f + '.kinds'], check=True)
         rooms = json.loads(L.read(f))
+        kinds(json.loads(L.read(f + '.kinds')))
         # the engine as it is, but for the evening
         for n in ('three.min.js', 'story3d.js', 'story_room.js'):
             s = L.read(os.path.join(L.SHARED, n)).replace('\r\n', '\n')
             if n == 'story_room.js':
-                for a, b in EVE:
+                for a, b in L.EVE:
                     assert s.count(a) == 1, ('the engine has changed here', a)
                     s = s.replace(a, b)
             L.put(os.path.join(tmp, n), s)
@@ -78,7 +95,7 @@ def main(only):
     used = set()
     for d in ('work', 'rooms'):
         for n in os.listdir(os.path.join(SITE, d)):
-            if n.endswith('.json') and n not in ('scan.json', 'jobs.json', 'colours.json'):
+            if n.endswith('.json') and n not in ('scan.json', 'jobs.json', 'colours.json', 'kinds.json'):
                 used |= set((json.loads(L.read(os.path.join(SITE, d, n))).get('room3') or {}).get('scan') or [])
     L.put(os.path.join(SITE, 'work', 'scan.json'), json.dumps({k: v for k, v in scans.items() if k in used}, separators=(',', ':')))
     L.put(os.path.join(OUT, 'colours.json'), json.dumps({'first': FIRST, 'colours': cols}, separators=(',', ':')))

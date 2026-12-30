@@ -1,5 +1,5 @@
 /* kleverkuche.com "Plan your room": the visitor's answers -> KKPLAN (the sales quick quote) -> KKPLANROOM -> the 3D
-   engine (rooms3d.js). Tap a cabinet to change it for another of its width; colours are Klever's real board codes
+   engine (rooms3d.js), and when the visitor pauses the lit room of the proforma (plan-live.js). Tap a cabinet to change it for another of its width; colours are Klever's real board codes
    (fronts + body). The plan lives in the page's link (#p=...) so it can be sent.
    NO PRICE ON THE WEBSITE (owner, 2026-12-04): "Send my plan" makes a visit request; the Worker prices it for the
    office only (bot message, /admin/leads) and answers the page with the request number, never a price. */
@@ -149,13 +149,14 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   // ---------- the 3D
-  var api = null, stage = $('#stage'), cur = null, picked = null, slot = 'A', fam = 'all';
+  var api = null, lit = null, stage = $('#stage'), cur = null, picked = null, slot = 'A', fam = 'all';
   function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.appendChild(s); }); }
   function start3d() {
-    loadScript(ver('js/three.min.js')).then(function () { return loadScript(ver('js/rooms3d.js')); }).then(function () {
+    loadScript(ver('js/three.min.js')).then(function () { return loadScript(ver('js/rooms3d.js')); }).then(function () { return loadScript(ver('js/plan-live.js')).catch(function () {}); }).then(function () {
       api = window.KKROOMS.init(stage, { colours: KD.colours, defaults: [S.cols.A, S.cols.B], base: BASE, onChange: function () {}, onPick: pick });
       if (!api) { stage.classList.add('off'); return; }
-      window.__plan = { api: api, state: S, planned: planned, pick: pick, room: function () { return cur; }, set: function (f) { f(S); fill(); changed(true); } };
+      lit = window.KKPLAN_LIVE ? window.KKPLAN_LIVE.init(stage, { base: BASE, quick: api, colours: COL, onPick: pick, onUser: hint }) : null;
+      window.__plan = { api: api, lit: function () { return lit; }, state: S, planned: planned, pick: pick, room: function () { return cur; }, set: function (f) { f(S); fill(); changed(true); } };
       draw(true);
     }).catch(function () { stage.classList.add('off'); });
   }
@@ -167,10 +168,12 @@
     cur = window.KKPLANROOM.build('plan', ROOM_NAME[S.room], shape, lay, K, KD.mats, { worktop: S.room === 'kitchen' || S.room === 'laundry' });
     api.state.cols.plan = [S.cols.A, S.cols.B];
     api.load(cur);
-    if (picked) { var ci = idxOf(picked); if (ci >= 0) { setTimeout(function () { api.select(ci); }, 30); showPick(ci); } else { pick(-1); } }
+    if (lit) { lit.load(cur, S.room, S.cols); }
+    if (picked) { var ci = idxOf(picked); if (ci >= 0) { if (lit) { lit.mark(ci); } setTimeout(function () { api.select(ci); }, 30); showPick(ci); } else { pick(-1); } }
   }
   function idxOf(pk) { if (!cur) return -1; for (var i = 0; i < cur.cabs.length; i++) { if (cur.cabs[i].wall === pk.wall && cur.cabs[i].i === pk.i) return i; } return -1; }
   function pick(ci) {
+    if (lit) { lit.mark(ci >= 0 && cur && cur.cabs[ci] ? ci : -1); }
     if (ci < 0 || !cur || !cur.cabs[ci]) { picked = null; $('#pick').hidden = true; if (api) api.select(-1); return; }
     picked = { wall: cur.cabs[ci].wall, i: cur.cabs[ci].i }; api.select(ci); showPick(ci); hint();
   }
@@ -199,7 +202,7 @@
     list.forEach(function (c) {
       var b = document.createElement('button'); b.type = 'button'; b.dataset.code = c.code; b.dataset.fam = c.finish;
       b.title = c.code + ' · ' + FIN[c.finish]; b.setAttribute('aria-label', b.title); b.innerHTML = '<span>' + c.code.replace('KK', '') + '</span>'; swStyle(b, c.code);
-      b.addEventListener('click', function () { S.cols[slot] = c.code; if (api) api.setColour(slot, c.code); syncCols(); save(); });
+      b.addEventListener('click', function () { S.cols[slot] = c.code; if (api) api.setColour(slot, c.code); if (lit) lit.colour(slot, c.code); syncCols(); save(); });
       $('#swatches').appendChild(b);
     });
     filter(); syncCols();

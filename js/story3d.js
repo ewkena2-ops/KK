@@ -3337,7 +3337,7 @@
     R.setClearColor(bg, 1);
     var S = new THREE.Scene();
     mark("gl");
-    S.environment = studioEnvironment(R);
+    S.environment = opt.noEnv ? null : studioEnvironment(R);
     mark("env");
     S.fog = new THREE.Fog(bg, 8000, 30000);
     var SHOW = !!D.atelier, AMB = null, EYE = null;
@@ -4166,6 +4166,10 @@
       kick();
     }
     var opened = false, moving = [];
+    function entOf(hit) {
+      for (var o = hit && hit.object; o; o = o.parent) { for (var i = 0; i < ents.length; i++) { if (ents[i] && (ents[i].anim === o || ents[i].grp === o)) { return i; } } }
+      return -1;
+    }
     function openLeaf(hit) {
       var go = function (mv, to, wait) { mv.anim = { from: mv.p, to: to, delay: wait, dur: mv.def.pair ? 1800 : (mv.def.rot ? 1050 : 820), t: 0 };
         if (reduced) { mv.p = to; mv.anim = null; applyMover(mv); } else if (moving.indexOf(mv) < 0) { moving.push(mv); } };
@@ -4592,7 +4596,7 @@
       }
       return { x: mx, y: my };
     }
-    var roomBox = null;
+    var roomBox = null, MARK = null;
     function shift(x, y, z) {
       if (!roomBox && allPts && allPts.length) { roomBox = new THREE.Box3().setFromPoints(allPts).expandByScalar(800); }
       [["x", x], ["y", y], ["z", z]].forEach(function (q) {
@@ -4701,7 +4705,7 @@
       }
       lastTap = now;
       lastXY = [p.x, p.y];
-      if (opt.leaf) { place(); cam.updateMatrixWorld(true); openLeaf(castAt(p.x, p.y)); }
+      if (opt.leaf) { place(); cam.updateMatrixWorld(true); var hit = castAt(p.x, p.y); openLeaf(hit); if (opt.onTap) { opt.onTap(entOf(hit)); } }
     }
     function back() {
       if (WALK && WALK.on) { WALK.part(lineOf(focus)); return; }
@@ -4919,6 +4923,18 @@
         if (RM) { RM.fresh(); }
         captureRoom(); shadowsDirty = true; kick();
         return seen.length;
+      },
+      mark: function (i) {
+        if (MARK) { S.remove(MARK); MARK.geometry.dispose(); MARK.material.dispose(); MARK = null; }
+        if (ents[i]) {
+          MARK = new THREE.Box3Helper(new THREE.Box3().setFromObject(ents[i].grp).expandByScalar(8), new THREE.Color(0.93, 0.62, 0.16));
+          MARK.material.depthTest = false; MARK.renderOrder = 9; S.add(MARK);
+        }
+        kick();
+      },
+      stay: function (v) {
+        if (!v) { return { t: cur.t.clone(), az: cur.az, el: cur.el, r: cur.r * zoomF, touched: touched }; }
+        cur.t.copy(v.t); cur.az = v.az; cur.el = v.el; cur.r = v.r; zoomF = zoomTo = 1; glide = null; touched = true; sway.on = false; kick();
       },
       kick: kick
     };

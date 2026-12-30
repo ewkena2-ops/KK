@@ -253,7 +253,7 @@
       for (var j = 0; j < rm.drawers.length; j++) if (Math.abs(rm.drawers[j].t - rm.drawers[j].v) > 0.002) return true;
       return st.touched && camP.distanceTo(V) > 0.004;   // the idle sway alone is drawn at a third of the frames
     }
-    function loop(now) { requestAnimationFrame(loop); if (!st.vis) return; tick++; if (busy(now) || tick % 3 === 0) frame(now); }
+    function loop(now) { requestAnimationFrame(loop); if (!st.vis || st.hold) return; tick++; if (busy(now) || tick % 3 === 0) frame(now); }
 
     // drag = turn, a tap on a door / drawer = open or close it
     var down = null, ray = new T.Raycaster(), ndc = new T.Vector2();
@@ -314,6 +314,7 @@
     }
     var api = {
       select: select,
+      hold: function (v) { st.hold = !!v; },          // the lit room stands in front of it: nothing to draw
       show: show, load: load, setColour: setColour, night: setNight, openAll: openAll, state: st, finishName: FINISH_NAME, colours: COL,
       current: function () { if (!cur) return null; var cs = st.cols[cur.d.key]; return { room: cur.d.key, roomName: cur.d.name, A: cs[0], B: cs[1] }; },
       room: function () { return cur; },
