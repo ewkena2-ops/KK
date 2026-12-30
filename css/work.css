@@ -19,9 +19,9 @@
 .wcta .btn-line{color:var(--cream)}
 .viewer{position:fixed;inset:0;z-index:90;background:#f9f3f1;display:grid;grid-template-rows:1fr auto}
 .viewer[hidden]{display:none}
-.vstage{position:relative;min-height:0;overflow:hidden}
+.vstage{grid-area:1/1;position:relative;min-height:0;overflow:hidden}
 .vstage canvas{width:100%!important;height:100%!important;display:block;touch-action:none}
-.vbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(14px,3vw,34px) calc(14px + env(safe-area-inset-bottom));background:var(--ink);color:var(--cream)}
+.vbar{grid-area:2/1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px clamp(14px,3vw,34px) calc(14px + env(safe-area-inset-bottom));background:var(--ink);color:var(--cream)}
 .vtxt{display:grid;gap:3px}
 .vtxt b{font:500 clamp(18px,2vw,24px)/1.2 var(--serif)}
 .vtxt span{font-size:13px;color:var(--mute-d)}
@@ -32,9 +32,15 @@
 .vparts button.on{background:var(--cream);color:var(--ink)}
 .vbtn .chip{background:rgba(243,236,223,.1);border:1px solid var(--line-d)}
 .vbtn .chip.on{background:var(--gold);color:var(--ink)}
-.vhint{position:absolute;left:50%;top:16px;transform:translateX(-50%);font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:rgba(14,12,10,.5);pointer-events:none;transition:opacity .6s}
+.vhint{grid-area:1/1;align-self:end;justify-self:center;margin:0 0 14px;padding:9px 14px;border-radius:999px;background:rgba(255,254,251,.82);font:600 11px/1 var(--sans);letter-spacing:.06em;color:rgba(14,12,10,.66);pointer-events:none;transition:opacity .6s;z-index:1}
+.vtools{position:absolute;right:clamp(10px,2vw,22px);top:clamp(10px,2vw,22px);display:grid;gap:8px;justify-items:end;z-index:2}
+.vtools button{display:flex;align-items:center;gap:8px;height:42px;padding:0 15px 0 12px;border-radius:999px;background:rgba(255,254,251,.94);color:var(--ink);font:600 13px/1 var(--sans);box-shadow:0 4px 16px rgba(14,12,10,.14);transition:background .2s,color .2s}
+.vtools button[hidden]{display:none}
+.vtools button:hover{background:#fff}
+.vtools button.on{background:var(--ink);color:var(--cream)}
+.vtools #vEve.on{background:#f3c56b;color:#1c1a17}
 .vload{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font:500 20px/1 var(--serif);color:rgba(14,12,10,.55);pointer-events:none}
 .vload[hidden]{display:none}
-.shoot .vbar,.shoot .vhint{display:none}
+.shoot .vbar,.shoot .vhint,.shoot .vtools{display:none}
 @media (max-width:980px){.wgrid{grid-template-columns:1fr 1fr}}
-@media (max-width:620px){.wgrid{grid-template-columns:1fr}.vbtn .chip{height:38px;padding:0 13px}}
+@media (max-width:620px){.wgrid{grid-template-columns:1fr}.vbtn .chip{height:38px;padding:0 13px}.vtools button{height:40px;font-size:12.5px}}

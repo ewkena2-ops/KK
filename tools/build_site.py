@@ -12,7 +12,7 @@ import site_text  # noqa: E402
 
 CANON = 'https://www.kleverkuche.com'
 HAND = ['index.html', 'plan/index.html', 'work/index.html']
-ASSET = re.compile(r'^((?:\.\./)*)(css/|js/|img/|media/|favicon|apple-touch|site\.webmanifest|work/job-|work/jobs\.json)')
+ASSET = re.compile(r'^((?:\.\./)*)(css/|js/|img/|media/|favicon|apple-touch|site\.webmanifest|work/job-|work/jobs\.json|work/scan\.json|rooms/)')
 
 # ---------------------------------------------------------------------------------------------------------------
 # THE PRODUCT PAGES -- every fact from what the owner already checked (the company profile, the shop's terms on the
@@ -89,7 +89,7 @@ QUESTIONS = [
          ('https://maps.app.goo.gl/7geuKcKotCQ1e8WW8', 'Bole, Woreda 05, Addis Ababa · open in Google Maps')),
         ('Can I see rooms Klever has built?',
          "Yes. Real Klever orders are on this website in live 3D, cabinet by cabinet, the way our clients see them before they sign. The clients' names and prices are left out.",
-         ('../work/', 'See them build in 3D'))]),
+         ('../work/', 'Walk through them in 3D'))]),
     ('Design and price', 'See it first, <em>then decide.</em>', [
         FAQ[0] + (None,),
         ('Can I plan my room myself online?',
@@ -133,7 +133,7 @@ def product(slug, d, jobs):
     real = ''.join('<a class="rj" href="../work/#job-%d"><img src="../work/job-%d.jpg" alt="%s, a real Klever order in 3D" loading="lazy" width="900" height="675"><span><b>%s</b><small>%d cabinets</small></span></a>'
                    % (j['n'], j['n'], j['cap'], j['cap'], j['cabs']) for j in js)
     real_sec = ('<section class="pr" aria-labelledby="pr-h"><div class="wrap"><p class="eyebrow">Real Klever rooms</p><h2 class="h2 sm" id="pr-h">Built for real homes in Addis.</h2>'
-                '<div class="prg">%s</div><p><a class="btn btn-ink" href="../work/">See them build in 3D <span class="ar">→</span></a></p></div></section>' % real) if real else ''
+                '<div class="prg">%s</div><p><a class="btn btn-ink" href="../work/">Walk through them in 3D <span class="ar">→</span></a></p></div></section>' % real) if real else ''
     steps = ''.join('<li><i>%02d</i><div><b>%s</b><small>%s</small></div></li>' % (i + 1, a, b) for i, (a, b) in enumerate(STEPS))
     faq = ''.join('<details><summary>%s</summary><p>%s</p></details>' % x for x in FAQ)
     return '''<!doctype html>
@@ -292,7 +292,7 @@ def to_am(page, src, D, missing):
     s = site_text.translate(src, D, missing)
     s = s.replace('<html lang="en"', '<html lang="am"', 1)
     # assets one folder deeper; links between pages stay inside the Amharic tree
-    s = re.sub(r'(href|src|data-src|data-src-m)="([^"#:]+)"', lambda m: '%s="%s"' % (m.group(1), ('../' + m.group(2)) if ASSET.match(m.group(2)) else m.group(2)), s)
+    s = re.sub(r'(href|src|poster|data-src|data-src-m)="([^"#:]+)"', lambda m: '%s="%s"' % (m.group(1), ('../' + m.group(2)) if ASSET.match(m.group(2)) else m.group(2)), s)
     s = re.sub(r'url\((?!\.\./\.\./)((?:\.\./)*)(img/)', lambda m: 'url(../' + m.group(1) + m.group(2), s)
     s = s.replace('family=Inter:wght@400;500;600;700&', 'family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Noto+Serif+Ethiopic:wght@500;600&family=Inter:wght@400;500;600;700&', 1)
     base = '../' * (depth(page) + 1)

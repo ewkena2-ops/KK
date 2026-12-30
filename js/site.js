@@ -1,5 +1,5 @@
 /* kleverkuche.com 2026-12: smooth scroll + scroll animation (GSAP, ScrollTrigger, Lenis), films that load only on a
-   good connection, the live 3D rooms (three.js + rooms-data.js + rooms3d.js) loaded when the visitor comes near them,
+   good connection, the live 3D rooms (rooms-live.js: the proforma's own live 3D) loaded when the visitor comes near them,
    and the booking form (Google Sheet, honest about failures). Without GSAP / with reduced motion: a still page. */
 (function () {
   'use strict';
@@ -52,7 +52,7 @@
   var TEXT = {
     kitchen: ['Kitchen', 'Tall larder and oven tower, drawers, a sink unit and wall units with aluminium-glass doors and LED light.', 'Base units', 'Wall & tall units', 'kitchen'],
     wardrobe: ['Wardrobe', 'Inner drawers, a lit aluminium-glass centre, outer drawers and top boxes up to the ceiling.', 'Doors & drawers', 'Top boxes', 'wardrobe'],
-    closet: ['Walk-in closet', 'Open hanging, shelves and shoes on three walls, a glass unit in the middle and a drawer island.', 'Shelving units', 'Drawer island', 'walk-in closet'],
+    closet: ['Walk-in closet', 'Open hanging and shelves on three walls, a glass unit in the middle and a drawer island.', 'Shelving units', 'Drawer island', 'walk-in closet'],
     tv: ['TV wall', 'Wall-hung TV units with LED light below, on a louver panel of board strips.', 'TV units', 'Louver panel', 'TV wall']
   };
   Object.keys(TEXT).forEach(function (k) { TEXT[k] = TEXT[k].map(function (w) { return T(w); }); });
@@ -60,9 +60,10 @@
   function loadScript(src) { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = ver(src); s.onload = ok; s.onerror = no; document.body.appendChild(s); }); }
   function start3d() {
     if (start3d.done) return; start3d.done = true;
-    loadScript('js/three.min.js').then(function () { return loadScript('js/rooms-data.js'); }).then(function () { return loadScript('js/rooms3d.js'); }).then(function () {
-      api = window.KKROOMS.init(stage, { room: 'kitchen', onChange: sync, base: BASE });
-      if (!api) { stage.classList.add('off'); return; }
+    var data = fetch(ver('rooms/colours.json')).then(function (r) { return r.json(); });
+    ['js/three.min.js', 'js/story_room.js', 'js/story_walk.js', 'js/story3d.js', 'js/rooms-live.js'].reduce(function (p, f) { return p.then(function () { return loadScript(f); }); }, Promise.resolve()).then(function () { return data; }).then(function (d) {
+      api = window.KKROOMS_LIVE.init(stage, { room: 'kitchen', data: d, onChange: sync, onUser: hideHint, base: BASE,
+        onFull: function (on) { if (lenis) { if (on) lenis.stop(); else lenis.start(); } } });
       buildSwatches(); sync(api.current());
       window.__rooms = api;
     }).catch(function () { stage.classList.add('off'); });

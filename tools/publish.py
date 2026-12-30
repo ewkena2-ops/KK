@@ -10,7 +10,7 @@ import hashlib, json, os, re, shutil, subprocess, sys, tempfile, glob, urllib.re
 HERE_T = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE_T)
 PROJ = 'kleverkuche-site'
-FILES = ['index.html', 'plan', 'work', 'am', 'kitchens', 'wardrobes', 'closets', 'tv-units', 'colours', 'questions', 'llms.txt', '42021b5e888a1694ff22c1c41a6d3057.txt', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
+FILES = ['index.html', 'plan', 'work', 'rooms', 'am', 'kitchens', 'wardrobes', 'closets', 'tv-units', 'colours', 'questions', 'llms.txt', '42021b5e888a1694ff22c1c41a6d3057.txt', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
          'favicon-512x512.png', 'apple-touch-icon.png', 'site.webmanifest', 'robots.txt', 'sitemap.xml', 'google2837aec078c12402.html']
 
 
@@ -32,10 +32,10 @@ PAGES = pages()
 
 def stamp():
     v = {}
-    for p in sorted(glob.glob('css/*.css', root_dir=SITE)) + sorted(glob.glob('js/*.js', root_dir=SITE)) + sorted(glob.glob('img/tex/*.jpg', root_dir=SITE)):
+    for p in sorted(glob.glob('css/*.css', root_dir=SITE)) + sorted(glob.glob('js/*.js', root_dir=SITE)) + sorted(glob.glob('img/tex/*.jpg', root_dir=SITE)) + sorted(glob.glob('work/*.js*', root_dir=SITE)) + sorted(glob.glob('work/*.jpg', root_dir=SITE)) + sorted(glob.glob('rooms/*', root_dir=SITE)):
         p = p.replace(os.sep, '/')
         v[p] = h(p)
-    dyn = {k: x for k, x in v.items() if k in ('js/three.min.js', 'js/rooms-data.js', 'js/rooms3d.js') or k.startswith('img/tex/')}
+    dyn = {k: x for k, x in v.items() if k in ('js/three.min.js', 'js/rooms-data.js', 'js/rooms3d.js', 'js/story3d.js', 'js/story_room.js', 'js/story_walk.js', 'js/rooms-live.js') or k.startswith(('img/tex/', 'work/', 'rooms/'))}
     tag = '<script>window.KK_V=' + json.dumps(dyn, separators=(',', ':')) + ';</script>'
     for page in PAGES:
         ix = os.path.join(SITE, page)

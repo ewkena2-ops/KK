@@ -2,7 +2,7 @@
 # pages (KV st:<id>, the page's <script id="kk3d-data">) and shown with the same engine (story3d.js) -- with NO name,
 # NO price, NO address: amounts / total zeroed, every word left in the data checked against the client's name, "Br",
 # phone numbers; each job saved as work/job-<n>.json under a neutral caption.
-#   python tools/build_work.py <folder of the downloaded pages> [--engine <page id>]
+#   python tools/build_work.py <folder of the downloaded pages>     then: python tools/light_rooms.py
 # The pages are downloaded by the office (they carry the client's name and prices) and never copied into this repo.
 import json, os, re, sys
 
@@ -43,14 +43,12 @@ def words(o, out):
     return out
 
 
-def main(folder, engine_id):
+def main(folder):
     os.makedirs(OUT, exist_ok=True)
-    index, engine = [], None
+    index = []
     for n, (pid, cap, cap_am, kind) in enumerate(JOBS, 1):
         html = open(os.path.join(folder, pid + '.html'), encoding='utf-8').read()
-        data, js, title = page_parts(html)
-        if pid == engine_id:
-            engine = js
+        data, _js, title = page_parts(html)
         # the client: the page's title says "<client>'s kitchen · Proforma ..." -- every word of it is a word to refuse
         client = re.split(r'[’\'’]s |\s·\s|\s-\s', title)[0].strip()
         bad = [w for w in re.split(r'[\s,.]+', client) if len(w) >= 3 and w.lower() not in ('mr', 'mrs', 'ato', 'miss', 'ms', 'w/ro', 'the')]
@@ -70,13 +68,8 @@ def main(folder, engine_id):
                       'parts': len(lines), 'best': best})
         print('job-%d  %-46s %3d cabinets  %4d KB  checked: %d words, no name / price / phone' % (n, cap, cabs, len(s) // 1024, len(ws)))
     json.dump(index, open(os.path.join(OUT, 'jobs.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=1)
-    if engine:
-        open(os.path.join(SITE, 'js', 'story3d.js'), 'w', encoding='utf-8', newline='\n').write(
-            '/* Klever Kuche story3d.js -- the phone pages\' live 3D engine (KleverKuche/dialogs/shared/story3d.js), as the\n'
-            '   plugin embeds it in every phone page; taken by tools/build_work.py for the website\'s real rooms. */\n' + engine)
-        print('engine js/story3d.js', len(engine) // 1024, 'KB (from', engine_id + ')')
+    print('now light them: python tools/light_rooms.py  (it also brings the newest engine from the plugin)')
 
 
 if __name__ == '__main__':
-    eng = sys.argv[sys.argv.index('--engine') + 1] if '--engine' in sys.argv else 'W5JPKBHMTG6R'
-    main(sys.argv[1], eng)
+    main(sys.argv[1])

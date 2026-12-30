@@ -83,8 +83,8 @@ PAGES = {
     'Home offices': 'የቤት ቢሮዎች', 'Bathrooms &amp; laundry': 'መታጠቢያ ቤትና የልብስ ማጠቢያ',
     # ---- home: live 3D
     'Live 3D · real Klever cabinets': 'ቀጥታ 3D · እውነተኛ የክሌቨር ካቢኔቶች', 'Walk through<br>a <em>Klever</em> home.': 'የ<em>ክሌቨር</em> ቤትን<br>ይጎብኙ።',
-    'Pick a room and watch it build itself, board by board. Paint it in our real board colours, turn it, and tap any door or drawer to open it. Every cabinet here is from the Klever catalogue.':
-        'ክፍል ይምረጡና ቦርድ በቦርድ ራሱን ሲገነባ ይመልከቱ። በእውነተኛ የቦርድ ቀለሞቻችን ይቀቡት፣ ያዙሩት፣ ማንኛውንም በር ወይም መሳቢያ ነክተው ይክፈቱ። እዚህ ያሉ ሁሉም ካቢኔቶች ከክሌቨር ካታሎግ ናቸው።',
+    'Pick a room, turn it, walk inside it. Paint it in our real board colours and tap any door or drawer to open it. Every cabinet here is from the Klever catalogue.':
+        'ክፍል ይምረጡ፣ ያዙሩት፣ ውስጡ ይግቡ። በእውነተኛ የቦርድ ቀለሞቻችን ይቀቡት፤ ማንኛውንም በር ወይም መሳቢያ ነክተው ይክፈቱ። እዚህ ያሉ ሁሉም ካቢኔቶች ከክሌቨር ካታሎግ ናቸው።',
     'Live 3D room made of Klever cabinets. Drag to turn, tap a door or a drawer to open it.': 'ከክሌቨር ካቢኔቶች የተሰራ ቀጥታ 3D ክፍል። ለማዞር ይጎትቱ፣ ለመክፈት በር ወይም መሳቢያ ይንኩ።',
     'A Klever kitchen drawn in 3D': 'በ3D የተሳለ የክሌቨር ኩሽና', 'What to paint': 'ምኑን ይቀቡ', 'Klever board colours': 'የክሌቨር የቦርድ ቀለሞች',
     'Plan your own': 'የራስዎን ይንደፉ',
@@ -116,7 +116,7 @@ PAGES = {
     # ---- home: real rooms strip
     'Real Klever rooms': 'እውነተኛ የክሌቨር ስራዎች', 'Made for real homes <em>in Addis.</em>': 'ለእውነተኛ ቤቶች <em>በአዲስ አበባ የተሰሩ።</em>',
     'Real orders, in the same live 3D our clients see on their phone before they sign. Names and prices left out.': 'እውነተኛ ትዕዛዞች፣ ደንበኞቻችን ከመፈረማቸው በፊት በስልካቸው በሚያዩት ተመሳሳይ ቀጥታ 3D። ስሞችና ዋጋዎች አልተካተቱም።',
-    'See them build in 3D': 'በ3D ሲገነቡ ይመልከቱ',
+    'Walk through them in 3D': 'በ3D ውስጣቸው ይግቡ', 'Walk inside': 'ወደ ውስጥ ግባ', 'Hide walls': 'ግድግዳዎቹን ደብቅ', 'Reset view': 'እይታውን መልስ',
     'U-shaped kitchen with tall units, a real Klever order in 3D': 'ረጃጅም ካቢኔቶች ያሉት ዩ ቅርጽ ኩሽና፣ እውነተኛ የክሌቨር ትዕዛዝ በ3D',
     '<b>U-shaped kitchen with tall units</b>': '<b>ረጃጅም ካቢኔቶች ያሉት ዩ ቅርጽ ኩሽና</b>',
     'Kitchen with an island and a fridge wall, a real Klever order in 3D': 'ደሴትና የፍሪጅ ግድግዳ ያለው ኩሽና፣ እውነተኛ የክሌቨር ትዕዛዝ በ3D',
@@ -212,8 +212,8 @@ PAGES = {
     'After we measure, every cabinet gets its own price on the proforma, so you can add or remove one and see the difference.':
         'ከለካን በኋላ በፕሮፎርማው ላይ እያንዳንዱ ካቢኔት የራሱ ዋጋ ያገኛል፤ አንዱን ቢጨምሩ ወይም ቢቀንሱ ልዩነቱን ያያሉ።',
     # ---- work page
-    'These are real designs of rooms we built, shown in the same live 3D our clients turn on their phone before they sign. Tap one: it builds itself, board by board. The clients\' names and prices are left out.':
-        'እነዚህ የሰራናቸው ክፍሎች እውነተኛ ዲዛይኖች ናቸው፤ ደንበኞቻችን ከመፈረማቸው በፊት በስልካቸው በሚያዞሩት ተመሳሳይ ቀጥታ 3D። አንዱን ይንኩ፦ ቦርድ በቦርድ ራሱን ይገነባል። የደንበኞቹ ስሞችና ዋጋዎች አልተካተቱም።',
+    'These are real designs of rooms we built, shown in the same live 3D our clients turn on their phone before they sign. Tap one: turn it, open its doors, walk inside it. The clients\' names and prices are left out.':
+        'እነዚህ የሰራናቸው ክፍሎች እውነተኛ ዲዛይኖች ናቸው፤ ደንበኞቻችን ከመፈረማቸው በፊት በስልካቸው በሚያዞሩት ተመሳሳይ ቀጥታ 3D። አንዱን ይንኩ፦ ያዙሩት፣ በሮቹን ይክፈቱ፣ ውስጡ ይግቡ። የደንበኞቹ ስሞችና ዋጋዎች አልተካተቱም።',
     'Yours, <em>next?</em>': 'ቀጣዩ <em>የእርስዎ ይሁን?</em>',
     # ---- product pages
     'What we build': 'የምንሰራው', 'Planned for the way you live.': 'ለአኗኗርዎ የታቀደ።', 'Built for real homes in Addis.': 'ለእውነተኛ ቤቶች በአዲስ አበባ የተሰራ።',
@@ -315,7 +315,7 @@ PAGES = {
 
 # the scripts' words (js/plan.js, js/site.js, js/rooms3d.js) -> js/am.js
 JS = {
-    'Super Matt': 'ሱፐር ማት', 'MDF': 'MDF', 'Wood-look': 'የእንጨት መልክ', 'Linen-look': 'የሊነን መልክ', 'High gloss UV': 'አንጸባራቂ UV', 'Stone-look': 'የድንጋይ መልክ',
+    'Super Matt': 'ሱፐር ማት', 'High gloss': 'አንጸባራቂ', 'Wood': 'እንጨት', 'Stone': 'ድንጋይ', 'Linen': 'ሊነን', 'MDF': 'MDF', 'Wood-look': 'የእንጨት መልክ', 'Linen-look': 'የሊነን መልክ', 'High gloss UV': 'አንጸባራቂ UV', 'Stone-look': 'የድንጋይ መልክ',
     'Kitchen': 'ኩሽና', 'Wardrobe': 'የልብስ ቁም ሳጥን', 'Walk-in closet': 'የልብስ ክፍል', 'TV unit': 'የቲቪ ካቢኔት', 'Laundry': 'የልብስ ማጠቢያ ክፍል', 'Open shelves': 'ክፍት መደርደሪያዎች',
     'Wall {1} {2} m': 'ግድግዳ {1} {2} ሜ', '{1} corner(s) ({2})': '{1} ጥግ ({2})', 'blind': 'የተዘጋ', 'L unit': 'የኤል ካቢኔት', 'oven in a base': 'ኦቨን በታች ካቢኔት',
     '{1} × {2}-drawer': '{1} × ባለ{2} መሳቢያ', '{1} alu glass': '{1} የአሉሚኒየም መስታወት', '{1} tall': '{1} ረጃጅም', 'wall units above': 'ከላይ የግድግዳ ካቢኔቶች',
@@ -341,7 +341,7 @@ JS = {
     'Base units': 'የታች ካቢኔቶች', 'Wall & tall units': 'የግድግዳና ረጃጅም ካቢኔቶች', 'kitchen': 'ኩሽና',
     'Inner drawers, a lit aluminium-glass centre, outer drawers and top boxes up to the ceiling.': 'የውስጥ መሳቢያዎች፣ መሃሉ የበራ የአሉሚኒየም መስታወት፣ የውጭ መሳቢያዎችና እስከ ጣሪያ የላይ ሳጥኖች።',
     'Doors & drawers': 'በሮችና መሳቢያዎች', 'Top boxes': 'የላይ ሳጥኖች', 'wardrobe': 'የልብስ ቁም ሳጥን',
-    'Open hanging, shelves and shoes on three walls, a glass unit in the middle and a drawer island.': 'በሶስት ግድግዳዎች ክፍት መስቀያ፣ መደርደሪያዎችና ጫማዎች፣ በመሃል የመስታወት ካቢኔትና የመሳቢያ ደሴት።',
+    'Open hanging and shelves on three walls, a glass unit in the middle and a drawer island.': 'በሶስት ግድግዳዎች ክፍት መስቀያና መደርደሪያዎች፣ በመሃል የመስታወት ካቢኔትና የመሳቢያ ደሴት።',
     'Shelving units': 'የመደርደሪያ ካቢኔቶች', 'Drawer island': 'የመሳቢያ ደሴት', 'walk-in closet': 'የልብስ ክፍል',
     'TV wall': 'የቲቪ ግድግዳ', 'Wall-hung TV units with LED light below, on a louver panel of board strips.': 'ከስር የLED መብራት ያላቸው ግድግዳ ላይ የሚሰቀሉ የቲቪ ካቢኔቶች፣ ከቦርድ ስትሪፕ በተሰራ የሉቨር ፓነል ላይ።',
     'TV units': 'የቲቪ ካቢኔቶች', 'Louver panel': 'የሉቨር ፓነል',
@@ -349,6 +349,6 @@ JS = {
     'We will call you on {p} to agree the day.': 'ቀኑን ለመወሰን በ{p} እንደውልልዎታለን።', 'We already have your requests for today. Please call 0963 999 992.': 'የዛሬ ጥያቄዎችዎ ደርሰውናል። እባክዎ ወደ 0963 999 992 ይደውሉ።',
     'Please check your name, phone and sub-city.': 'እባክዎ ስምዎን፣ ስልክዎንና ክፍለ ከተማዎን ያረጋግጡ።',
     'It did not send: the connection failed. Please call 0963 999 992 or write to us on Telegram @Klever_Kuche.': 'አልተላከም፦ ግንኙነቱ ተቋርጧል። እባክዎ ወደ 0963 999 992 ይደውሉ ወይም በቴሌግራም @Klever_Kuche ይጻፉልን።',
-    'Open all': 'ሁሉንም ክፈት', 'Close all': 'ሁሉንም ዝጋ', 'Daylight': 'ቀን', 'Evening': 'ምሽት',
+    'Walk inside': 'ወደ ውስጥ ግባ', 'From outside': 'ከውጭ ተመልከት', 'Open all': 'ሁሉንም ክፈት', 'Close all': 'ሁሉንም ዝጋ', 'Daylight': 'ቀን', 'Evening': 'ምሽት',
     'A': 'ሀ', 'B': 'ለ', 'C': 'ሐ',
 }

@@ -33,8 +33,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=4de0881337">
-<script>window.KK_V={"js/rooms-data.js":"e2591c6aa0","js/rooms3d.js":"ea7ac0ac95","js/three.min.js":"05c8df80f6","img/tex/KKMDF-01.jpg":"af88889768","img/tex/KKMDF-07.jpg":"bbfc4523ec","img/tex/KKSM-12.jpg":"2fd499fcfe","img/tex/KKSUV-01.jpg":"6a2fd417ac","img/tex/KKSW-01.jpg":"8b34fd2769","img/tex/KKSW-02.jpg":"c2b2503b78","img/tex/KKSW-04.jpg":"04d188c388","img/tex/KKSW-10.jpg":"8ffefa92f3","img/tex/KKSW-13.jpg":"3045117d1a","img/tex/KKSW-15.jpg":"e86923956f","img/tex/KKUV-05.jpg":"90fbe7f930","img/tex/KKUV-06.jpg":"4350379f28","img/tex/KKUV-07.jpg":"219d19fa90","img/tex/KKUV-08.jpg":"269407a798","img/tex/KKUV-09.jpg":"9dc35a37e4","img/tex/KKUV-10.jpg":"59c2fd0326","img/tex/KKUV-11.jpg":"a3aa29654a","img/tex/KKUV-12.jpg":"a7dcffc3a2"};</script>
+<link rel="stylesheet" href="css/site.css?v=b0ddb883fb">
+<script>window.KK_V={"js/rooms-data.js":"e2591c6aa0","js/rooms-live.js":"40996710fb","js/rooms3d.js":"ea7ac0ac95","js/story3d.js":"9a2c505c60","js/story_room.js":"7080652c85","js/story_walk.js":"3616533309","js/three.min.js":"05c8df80f6","img/tex/KKMDF-01.jpg":"af88889768","img/tex/KKMDF-07.jpg":"bbfc4523ec","img/tex/KKSM-12.jpg":"2fd499fcfe","img/tex/KKSUV-01.jpg":"6a2fd417ac","img/tex/KKSW-01.jpg":"8b34fd2769","img/tex/KKSW-02.jpg":"c2b2503b78","img/tex/KKSW-04.jpg":"04d188c388","img/tex/KKSW-10.jpg":"8ffefa92f3","img/tex/KKSW-13.jpg":"3045117d1a","img/tex/KKSW-15.jpg":"e86923956f","img/tex/KKUV-05.jpg":"90fbe7f930","img/tex/KKUV-06.jpg":"4350379f28","img/tex/KKUV-07.jpg":"219d19fa90","img/tex/KKUV-08.jpg":"269407a798","img/tex/KKUV-09.jpg":"9dc35a37e4","img/tex/KKUV-10.jpg":"59c2fd0326","img/tex/KKUV-11.jpg":"a3aa29654a","img/tex/KKUV-12.jpg":"a7dcffc3a2","work/job-1.json":"cbcc6b56bf","work/job-2.json":"d348cc422c","work/job-3.json":"4527290094","work/job-4.json":"231ae7ea1f","work/job-5.json":"6d970a9a5f","work/job-6.json":"383ed717a6","work/jobs.json":"7a75885832","work/scan.json":"753bcc1685","work/job-1.jpg":"8a40181abb","work/job-2.jpg":"611ffbacd0","work/job-3.jpg":"df60556625","work/job-4.jpg":"e90fa5660e","work/job-5.jpg":"1dbf870c3e","work/job-6.jpg":"f3146c2dd5","rooms/colours.json":"3088319561","rooms/room-closet.jpg":"829c25eefe","rooms/room-closet.json":"3827e512e5","rooms/room-kitchen.jpg":"7d30677d0a","rooms/room-kitchen.json":"cbd46614a9","rooms/room-tv.jpg":"085ecc596d","rooms/room-tv.json":"588bc62b10","rooms/room-wardrobe.jpg":"4ec1296f87","rooms/room-wardrobe.json":"4d26d7fa33"};</script>
 <link rel="preload" as="image" href="img/hero.jpg">
 <script>
   document.documentElement.classList.remove('no-js');
@@ -92,14 +92,15 @@
         <p class="eyebrow">Live 3D · real Klever cabinets</p>
         <h2 class="h2" id="rooms-h" style="margin-top:18px">Walk through<br>a <em>Klever</em> home.</h2>
       </div>
-      <p class="lead">Pick a room and watch it build itself, board by board. Paint it in our real board colours, turn it, and tap any door or drawer to open it. Every cabinet here is from the Klever catalogue.</p>
+      <p class="lead">Pick a room, turn it, walk inside it. Paint it in our real board colours and tap any door or drawer to open it. Every cabinet here is from the Klever catalogue.</p>
     </div>
-    <div class="stage" id="stage">
-      <canvas class="r-canvas" aria-label="Live 3D room made of Klever cabinets. Drag to turn, tap a door or a drawer to open it."></canvas>
+    <div class="stage wait" id="stage">
+      <div class="r-slot" role="img" aria-label="Live 3D room made of Klever cabinets. Drag to turn, tap a door or a drawer to open it."></div>
+      <div class="r-cover" aria-hidden="true"></div>
       <div class="tabs" role="tablist" aria-label="Rooms">
         <button data-room="kitchen" class="on">Kitchen</button><button data-room="wardrobe">Wardrobe</button><button data-room="closet">Walk-in closet</button><button data-room="tv">TV wall</button>
       </div>
-      <div class="ovl"><button class="chip" id="rNight">Evening</button><button class="chip" id="rOpen">Open all</button></div>
+      <div class="ovl"><button class="chip" id="rWalk" hidden>Walk inside</button><button class="chip" id="rNight">Evening</button><button class="chip" id="rOpen">Open all</button></div>
       <div class="roomtxt" aria-live="polite"><h3 id="rName">Kitchen</h3><p id="rText"></p></div>
       <p class="hint" id="rHint">Drag to turn · tap a door or a drawer</p>
       <div class="no3d"><img src="img/render3d.jpg" alt="A Klever kitchen drawn in 3D" loading="lazy"></div>
@@ -149,7 +150,7 @@
   <div class="wrap rh">
     <div><p class="eyebrow">Real Klever rooms</p><h2 class="h2" id="real-h" style="margin-top:18px">Made for real homes <em>in Addis.</em></h2></div>
     <div><p class="lead">Real orders, in the same live 3D our clients see on their phone before they sign. Names and prices left out.</p>
-      <p style="margin-top:18px"><a class="btn btn-ink" href="work/">See them build in 3D <span class="ar">→</span></a></p></div>
+      <p style="margin-top:18px"><a class="btn btn-ink" href="work/">Walk through them in 3D <span class="ar">→</span></a></p></div>
   </div>
   <div class="rtrack" tabindex="0" aria-label="Real Klever rooms"><a class="rj" href="work/#job-1"><img src="work/job-1.jpg" alt="U-shaped kitchen with tall units, a real Klever order in 3D" loading="lazy" width="900" height="675"><span><b>U-shaped kitchen with tall units</b><small>25 cabinets</small></span></a><a class="rj" href="work/#job-2"><img src="work/job-2.jpg" alt="Kitchen with an island and a fridge wall, a real Klever order in 3D" loading="lazy" width="900" height="675"><span><b>Kitchen with an island and a fridge wall</b><small>37 cabinets</small></span></a><a class="rj" href="work/#job-3"><img src="work/job-3.jpg" alt="L-shaped kitchen and a wardrobe, a real Klever order in 3D" loading="lazy" width="900" height="675"><span><b>L-shaped kitchen and a wardrobe</b><small>28 cabinets</small></span></a><a class="rj" href="work/#job-4"><img src="work/job-4.jpg" alt="Wardrobes for a family home, a real Klever order in 3D" loading="lazy" width="900" height="675"><span><b>Wardrobes for a family home</b><small>37 cabinets</small></span></a><a class="rj" href="work/#job-5"><img src="work/job-5.jpg" alt="Kitchen with an island, glass wall units and wardrobes, a real Klever order in 3D" loading="lazy" width="900" height="675"><span><b>Kitchen with an island, glass wall units and wardrobes</b><small>64 cabinets</small></span></a><a class="rj" href="work/#job-6"><img src="work/job-6.jpg" alt="A whole home: kitchen, wardrobes, storage, a real Klever order in 3D" loading="lazy" width="900" height="675"><span><b>A whole home: kitchen, wardrobes, storage</b><small>60 cabinets</small></span></a></div>
 </section>
@@ -281,6 +282,6 @@
 <script src="js/gsap.min.js?v=e208f4c759" defer></script>
 <script src="js/ScrollTrigger.min.js?v=801ffdb792" defer></script>
 <script src="js/lenis.min.js?v=b8bbc21fe7" defer></script>
-<script src="js/site.js?v=0ae398fe91" defer></script>
+<script src="js/site.js?v=d99471e69b" defer></script>
 </body>
 </html>
