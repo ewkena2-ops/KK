@@ -96,8 +96,10 @@
     if (side && side.v) { vs.push([side.name || 'The room'].concat(side.v.concat([0]).slice(0, 8).map(function (x) { return Math.round(x * 1000) / 1000; }), [1])); }
     L('sent');
     // every room made so far goes with it: the list on the link is always whole
-    made.push({ sha: sha, k: id, n: NAME[kind] || 'Room', who: WHO[kind] || 'Your room', kind: kind, free: 1, v: vs }); try { sessionStorage.setItem('made', JSON.stringify(made)); } catch (e) { /* the first room alone, then */ }
-    var ans = await say({ rooms: made, left: n - C.k - 1 });
+    made.push({ sha: sha, k: id, n: NAME[kind] || 'Room', who: WHO[kind] || 'Your room', kind: kind, free: 1, v: vs, m: ph.length ? ph[0].marks : 0 }); try { sessionStorage.setItem('made', JSON.stringify(made)); } catch (e) { /* the first room alone, then */ }
+    // the client opens on the room whose first picture shows most of it: a tight corner of the biggest kitchen says less than a whole small one
+    var show = made.map(function (q) { var o = {}; Object.keys(q).forEach(function (k) { if (k !== 'm') { o[k] = q[k]; } }); return o; }), top = 0; made.forEach(function (q, i) { if (q.m > made[top].m * (top ? 1 : 1.4)) { top = i; } }); show.unshift(show.splice(top, 1)[0]); L('overview ' + made.map(function (q) { return q.k + ' ' + q.m; }).join(', '));
+    var ans = await say({ rooms: show, left: n - C.k - 1 });
     return ans && ans.next && C.k + 1 < n;
   }
   make().then(function (more) {
