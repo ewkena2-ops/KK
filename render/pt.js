@@ -329,7 +329,7 @@ vec3 all_(vec3 p,vec3 d,float al){vec3 e=(step(0.,d)*2.-1.)*max(abs(d),vec3(1e-4
   if(al<.1){float a=.04;for(int i=1;i<=12;i++){float f=float(i)/12.,b=.04+(tb-.04)*f*sqrt(f);vec3 q=p+d*b-P0;float g=length(q)-textureLod(tK,q,1.).a;if(g>.03+.02*b){float x=a,y=b;for(int k=0;k<4;k++){float m=(x+y)*.5;vec3 h=p+d*m-P0;if(length(h)-textureLod(tK,h,1.).a>.02)y=m;else x=m;}t=y;break;}a=b;}}
   return min(textureLod(tK,p+d*t-P0,lod).rgb,vec3(14));}
 float lum(vec3 c){return dot(c,vec3(.3,.59,.11));}
-void main(){if(mir<0.&&vp.z<.004)discard;vec4 M0=texelFetch(tM,ivec2(vk.x*3,0),0),M1=texelFetch(tM,ivec2(vk.x*3+1,0),0),M2=texelFetch(tM,ivec2(vk.x*3+2,0),0);vec3 d=normalize(vp-eye),ng=vg,n=normalize(vn0);if(dot(ng,d)>0.){ng=-ng;n=-n;}
+void main(){if(mir<0.&&vp.z<.004)discard;int mi=vk.x*3;vec4 M0=texelFetch(tM,ivec2(mi&2047,mi>>11),0),M1=texelFetch(tM,ivec2((mi+1)&2047,(mi+1)>>11),0),M2=texelFetch(tM,ivec2((mi+2)&2047,(mi+2)>>11),0);vec3 d=normalize(vp-eye),ng=vg,n=normalize(vn0);if(dot(ng,d)>0.){ng=-ng;n=-n;}
   if(glass>.5){float f=.04+.96*pow(1.-abs(dot(ng,d)),5.);o=vec4((ks>0.?all_(vp,reflect(d,ng),.0005):far(vp,reflect(d,ng),.02))*f,(1.-f)*.93);return;}
   if(M1.y>2.5){o=vec4(M2.rgb*(M2.w>4.5?lampK:vec3(1)),AL);return;}
   vec3 tx=M1.z>=0.?texture(tX,vec3(vuv,M1.z)).rgb:vec3(1);if(M1.y>1.5){if(M2.w>6.5||outK.x<0.){o=vec4(M2.rgb*(M2.w>6.5?vec3(1):skyK)*tx,AL);return;}vec3 c=outside(vp,d,max(0.,log2(489.*length(fwidth(d)))));if(cube<.5)c+=(.09+.91*pow(1.-abs(dot(ng,d)),5.))*min(ks>0.?all_(vp,reflect(d,ng),.045):far(vp,reflect(d,ng),.02),vec3(outK.y>0.?3.5:1.8));o=vec4(c,AL);return;}

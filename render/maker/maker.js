@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var C = window.KK_MAKE, t0 = performance.now(), log = [], MAX_S = C.maxS || 900;
+  C.log = log;
   function L(s) { log.push(((performance.now() - t0) / 1000).toFixed(1) + ' s ' + s); }
   function post(u, body, type) {
     var go = function (n) { return fetch(u, { method: 'POST', body: body, headers: { 'content-type': type } }).then(function (r) { if (!r.ok) { throw new Error(r.status + ' ' + u.replace(/k=[^&]+/, 'k=')); } return r.json(); }).catch(function (e) { if (n < 3 && !/^4/.test(e.message)) { return new Promise(function (ok) { setTimeout(ok, 2500 * (n + 1)); }).then(function () { return go(n + 1); }); } throw e; }); };
@@ -84,7 +85,7 @@
     }
     // its first picture, cleaned when this browser can
     var v = cam((T.D.views[0].concat([0])).slice(0, 8)); v.led = .42; v.ledE = 1; v.spotE = 4.5; v.ex = .46;
-    A.mood(0); A.lightSet(li[0]); A.see(v, .46, 198, .3, .95); A.cam(cam((T.D.views[0].concat([0])).slice(0, 8)));
+    A.mood(0); A.lightSet(li[0]); A.see(v, .46, 190, .1, 3); A.cam(cam((T.D.views[0].concat([0])).slice(0, 8)));
     var N = navigator.gpu ? 24 : 48; while (A.n() < N) { A.tick(C.slice || 80); late(); await pause(C.rest === undefined ? 20 : C.rest); } A.show();
     if (navigator.gpu) { try { var M = await import(C.engine + 'oidn.js'), dn = await M.loadDenoiser(C.engine + 'clean.tza', { hdr: true }), im = A.pull(), q = await dn.denoise(im, {}); A.put(q.output, im.albedo); } catch (e) { A.show(); L('no last polish: ' + String(e).slice(0, 120)); } }
     var jpg = await new Promise(function (f) { cv.toBlob(f, 'image/jpeg', .88); }); L('picture ' + Math.round(jpg.size / 1024) + ' KB, gl ' + cv.getContext('webgl2').getError());
