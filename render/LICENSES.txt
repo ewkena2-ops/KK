@@ -1,0 +1,2 @@
+oidn.js     oidn-web (Intel Open Image Denoise for the web), MIT License, https://github.com/pissang/oidn-web
+clean.tza   weights of Intel Open Image Denoise, Apache License 2.0, https://github.com/RenderKit/oidn-weights

@@ -49,6 +49,39 @@
       });
     }
 
+    // ---- THE LIVE RENDER (render/index.html, the shop's own renderer), on computers: the same four rooms in real light, with
+    // this page's own buttons round it. A phone keeps the lighter 3D below, and so does a computer that cannot run it.
+    var frame = null, wait = 0, now = {}, strong = null;
+    function able() {
+      if (strong === null) {
+        strong = !!(window.matchMedia && matchMedia('(pointer: fine)').matches) && !/[?&]light=1/.test(location.search);
+        if (strong) try { var c = document.createElement('canvas'), g = c.getContext('webgl2'), x = g && g.getExtension('WEBGL_lose_context'); strong = !!(g && g.getExtension('EXT_color_buffer_float')); if (x) x.loseContext(); } catch (e) { strong = false; }
+      }
+      return strong;
+    }
+    function tell(o) { if (frame) try { frame.contentWindow.postMessage(o, '*'); } catch (e) {} }
+    function weak() { if (!frame) return; strong = false; clearTimeout(wait); frame.remove(); frame = null; now = {}; if (inside) walk(false); var k = room; room = null; show(k); }
+    function colour(s) { var c = picked[room][s === 'A' ? 0 : 1]; if (c !== (now.was || {})[s]) { now.was = now.was || {}; now.was[s] = c; tell({ kkdo: 'paint', slot: s, code: c }); } }
+    function frameShow(k) {
+      clearTimeout(wait); wait = setTimeout(weak, 60000); now = { room: '' };
+      if (frame) { tell({ kkdo: 'room', k: 'room-' + k }); return; }
+      frame = document.createElement('iframe'); frame.title = TR('Live 3D room made of Klever cabinets'); frame.setAttribute('scrolling', 'no');
+      frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:0;display:block';
+      frame.src = ver('render/index.html') + '#g=show&bare=1&r=room-' + k; slot.appendChild(frame);
+    }
+    addEventListener('message', function (e) {
+      var m = e.data || {};
+      if (!frame || e.source !== frame.contentWindow || !m.kk3d) return;
+      if (m.kk3d === 'fail') { weak(); return; }
+      if (m.kk3d === 'user' && opts.onUser) opts.onUser();
+      if (m.kk3d !== 'state' || !m.ready || m.room !== 'room-' + room) return;
+      var fresh = now.room !== m.room;
+      if (fresh) now.was = { A: m.was && m.was.A, B: m.was && m.was.B };
+      now.room = m.room; now.doors = m.doors; night = m.eve;
+      if (fresh) { clearTimeout(wait); colour('A'); colour('B'); var was = room; setTimeout(function () { if (room === was) root.classList.remove('wait'); }, 350); window.__room = { ready: true, room: room, lit: true, evening: true, render: true }; }
+      labels();
+    });
+
     // ---- one room at a time
     var files = {}, scans = null;
     function file(k) { var p = 'rooms/room-' + k + '.json'; if (!files[k]) { files[k] = fetch(ver(p)).then(function (r) { if (!r.ok) throw new Error(p); return r.text(); }); files[k].catch(function () { files[k] = null; }); } return files[k]; }
@@ -68,7 +101,8 @@
       Array.prototype.forEach.call(root.querySelectorAll('[data-room]'), function (b) { b.classList.toggle('on', b.dataset.room === k); });
       cover.style.backgroundImage = 'url(' + ver('rooms/room-' + k + '.jpg') + ')'; root.classList.add('wait');
       labels(); emit();
-      Promise.all([file(k), scan()]).then(function (got) {
+      if (able()) { free(); frameShow(k); return; }
+      Promise.all([file(k), scan(), opts.engine ? opts.engine() : 0]).then(function (got) {
         if (my !== token) return;
         free();
         var data = JSON.parse(got[0]), all = got[1];
@@ -92,27 +126,29 @@
     // ---- the room's buttons
     function say(b, t, on) { if (!b) return; b.textContent = TR(t); b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
     function labels() {
-      var o = !!(live && live.isOpen());
+      var o = frame ? !!now.doors : !!(live && live.isOpen());
       say(q('#rOpen'), o ? 'Close all' : 'Open all', o);
       say(q('#rNight'), night ? 'Daylight' : 'Evening', night);
       say(q('#rWalk'), inside ? 'From outside' : 'Walk inside', inside);
-      q('#rWalk').hidden = !(live && live.walk);
+      q('#rWalk').hidden = frame ? !now.room : !(live && live.walk);
     }
-    function setNight(v) { night = !!v; if (live && live.mood) live.mood(night); labels(); }
-    function openAll(v) { if (live) { live.open(!!v); labels(); } }
+    function setNight(v) { if (frame) { tell({ kkdo: 'eve', on: !!v }); return; } night = !!v; if (live && live.mood) live.mood(night); labels(); }
+    function openAll(v) { if (frame) { tell({ kkdo: 'doors', on: !!v }); return; } if (live) { live.open(!!v); labels(); } }
     // STAND IN IT: on a phone a finger on the page scrolls it, so the room takes the whole screen first
     function walk(on) {
-      if (!live || !live.walk || on === inside) return;
+      if (on === inside || (frame ? on && !now.room : !live || !live.walk)) return;
       if (on) {
         hole = document.createElement('div'); hole.style.height = root.offsetHeight + 'px'; root.parentNode.insertBefore(hole, root);
         root.classList.add('full'); document.documentElement.style.overflow = 'hidden'; inside = true;
+        if (frame) { tell({ kkdo: 'walk', on: true }); if (opts.onFull) opts.onFull(inside); labels(); return; }
         live.visible(true); live.attach(slot, BG);
         if (!live.walk(true)) { walk(false); q('#rWalk').hidden = true; return; }
       } else {
-        live.walk(false); inside = false;
+        if (frame) tell({ kkdo: 'walk', on: false }); else if (live) live.walk(false);
+        inside = false;
         root.classList.remove('full'); document.documentElement.style.overflow = '';
         if (hole) { hole.parentNode.removeChild(hole); hole = null; }
-        live.attach(slot, BG); live.view(-1, true);
+        if (live) { live.attach(slot, BG); live.view(-1, true); }
       }
       if (opts.onFull) opts.onFull(inside);
       labels();
@@ -120,7 +156,7 @@
     function on(s, fn) { Array.prototype.forEach.call(root.querySelectorAll(s), function (b) { b.addEventListener('click', function () { fn(b); }); }); }
     on('[data-room]', function (b) { show(b.dataset.room); });
     on('#rNight', function () { setNight(!night); });
-    on('#rOpen', function () { openAll(!(live && live.isOpen())); });
+    on('#rOpen', function () { openAll(frame ? !now.doors : !(live && live.isOpen())); });
     on('#rWalk', function () { walk(!inside); });
     addEventListener('keydown', function (e) { if (inside && e.key === 'Escape') walk(false); });
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (live) live.visible(seen || inside); }, { rootMargin: '80px' }).observe(root); else seen = true;
@@ -128,7 +164,7 @@
     function emit() { if (opts.onChange) opts.onChange(api.current()); }
     var api = {
       show: show, night: setNight, openAll: openAll, walk: walk, finishName: FINISH_NAME, colours: colours,
-      setColour: function (s, code) { if (!room || !colours[code]) return; picked[room][s === 'A' ? 0 : 1] = code; paint(s, code); emit(); },
+      setColour: function (s, code) { if (!room || !colours[code]) return; picked[room][s === 'A' ? 0 : 1] = code; if (frame) { if (now.room) colour(s); } else paint(s, code); emit(); },
       current: function () { return room ? { room: room, A: picked[room][0], B: picked[room][1] } : null; },
       live: function () { return live; }
     };

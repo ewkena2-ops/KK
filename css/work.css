@@ -44,3 +44,10 @@
 .shoot .vbar,.shoot .vhint,.shoot .vtools{display:none}
 @media (max-width:980px){.wgrid{grid-template-columns:1fr 1fr}}
 @media (max-width:620px){.wgrid{grid-template-columns:1fr}.vbtn .chip{height:38px;padding:0 13px}.vtools button{height:40px;font-size:12.5px}}
+/* the live render has its own buttons: the viewer only keeps the way to the next room and out */
+.viewer.render{background:#1b1815;grid-template-rows:1fr}
+.vframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.viewer.render .vbar{grid-area:auto;position:absolute;left:auto;bottom:auto;border:0;top:clamp(10px,2vw,18px);right:clamp(10px,2vw,18px);padding:0;background:none;z-index:3}
+.viewer.render .vtxt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.viewer.render .vparts,.viewer.render .vhint,.viewer.render .vtools{display:none}
+.viewer.render .vbtn .chip{background:rgba(32,27,22,.78);color:#fff;border-color:rgba(255,255,255,.22)}

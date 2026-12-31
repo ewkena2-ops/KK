@@ -10,7 +10,7 @@ import hashlib, json, os, re, shutil, subprocess, sys, tempfile, glob, urllib.re
 HERE_T = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE_T)
 PROJ = 'kleverkuche-site'
-FILES = ['index.html', 'plan', 'work', 'rooms', 'am', 'kitchens', 'wardrobes', 'closets', 'tv-units', 'colours', 'questions', 'llms.txt', '42021b5e888a1694ff22c1c41a6d3057.txt', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
+FILES = ['index.html', 'plan', 'work', 'render', 'rooms', 'am', 'kitchens', 'wardrobes', 'closets', 'tv-units', 'colours', 'questions', 'llms.txt', '42021b5e888a1694ff22c1c41a6d3057.txt', 'css', 'js', 'img', 'media', '_headers', 'favicon.ico', 'favicon-48x48.png', 'favicon-192x192.png',
          'favicon-512x512.png', 'apple-touch-icon.png', 'site.webmanifest', 'robots.txt', 'sitemap.xml', 'google2837aec078c12402.html']
 
 
@@ -21,7 +21,7 @@ def h(path):
 def pages():   # every page of the site, both languages (tools/build_site.py writes the product pages and /am/)
     out = []
     for d, dirs, fs in os.walk(SITE):
-        dirs[:] = [x for x in dirs if x not in ('.git', 'tools', 'node_modules', 'assets', 'admin', '_data', 'scripts')]
+        dirs[:] = [x for x in dirs if x not in ('.git', 'tools', 'node_modules', 'assets', 'admin', '_data', 'scripts', 'render')]
         if 'index.html' in fs:
             out.append(os.path.relpath(os.path.join(d, 'index.html'), SITE).replace(os.sep, '/'))
     return sorted(out)
@@ -49,6 +49,11 @@ def stamp():
         else:
             s = s.replace('</head>', tag + chr(10) + '</head>', 1)
         open(ix, 'w', encoding='utf-8', newline=chr(10)).write(s)
+    ix = os.path.join(SITE, 'render', 'index.html')      # the live render: its own files, versioned the same way
+    if os.path.exists(ix):
+        s = open(ix, encoding='utf-8').read()
+        s = re.sub(r'''((?:src="|import\('\./))([a-z]+\.js)(?:\?v=[0-9a-f]+)?''', lambda m: '%s%s?v=%s' % (m.group(1), m.group(2), h('render/' + m.group(2))[:8]), s)
+        open(ix, 'w', encoding='utf-8', newline='').write(s)
     print('stamped', len(v), 'files into', len(PAGES), 'pages; site.css', v.get('css/site.css'), 'plan.js', v.get('js/plan.js'))
 
 

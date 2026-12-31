@@ -66,16 +66,40 @@
     viewer.classList.toggle('inside', inn);
     if (inn) { var h = $('#vHint'); if (h) h.style.opacity = 0; }
   }
+  // THE LIVE RENDER (render/index.html, the shop's own renderer): real light in the whole room, to turn, to walk in, its doors
+  // to open, its boards to change. On a device that cannot run it, and for a room not made yet, the lighter 3D below opens.
+  var frame = null, wait = 0, tooWeak = null;
+  function able() {
+    if (tooWeak === null) {
+      try { var c = document.createElement('canvas'), g = c.getContext('webgl2'); tooWeak = !(g && g.getExtension('EXT_color_buffer_float')); var x = g && g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } catch (e) { tooWeak = true; }
+    }
+    return !tooWeak && !/[?&]light=1/.test(location.search);
+  }
+  function unframe() { clearTimeout(wait); if (frame) { frame.remove(); frame = null; } viewer.classList.remove('render'); }
+  function weak() { if (!frame) return; tooWeak = true; unframe(); show(at); }
+  function renderIt(j) {
+    viewer.classList.add('render'); $('#vLoad').hidden = true;
+    ['#vWalk', '#vWall', '#vEve', '#vBack', '#vOpen'].forEach(function (q) { $(q).hidden = true; });
+    frame = document.createElement('iframe'); frame.className = 'vframe'; frame.title = words(j); frame.allow = 'fullscreen; clipboard-write'; frame.allowFullscreen = true;
+    frame.src = ver('render/index.html') + '#g=job-' + j.n; stage.appendChild(frame);
+    wait = setTimeout(weak, 60000);
+  }
+  addEventListener('message', function (e) {
+    if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.kk3d) return;
+    if (e.data.kk3d === 'fail') { weak(); return; }
+    clearTimeout(wait); window.__work = { ready: true, n: jobs[at].n, render: e.data.kk3d };
+  });
   function show(i, still) {
     if (!jobs.length) return;
     i = (i + jobs.length) % jobs.length;
     var j = jobs[i], my = ++token;
-    at = i; free();
+    at = i; free(); unframe();
     viewer.hidden = false; document.documentElement.style.overflow = 'hidden';
     viewer.classList.toggle('shoot', !!still);
     $('#vCap').textContent = words(j); $('#vSub').textContent = sub(j); $('#vLoad').hidden = false; $('#vOpen').hidden = true;
     night = false; led = false; tools(); $('#vParts').innerHTML = '';
     try { history.replaceState(null, '', '#' + (still ? 'shoot-' : 'job-') + j.n); } catch (e) {}
+    if (!still && j.render && able()) { renderIt(j); return; }
     Promise.all([engine(), fetch(ver('work/' + j.file)).then(function (r) { return r.json(); }), scan()]).then(function (got) {
       if (my !== token || !window.KKStory3D) return;
       var data = dressed(got[1], got[2]);
@@ -109,7 +133,7 @@
   }
   function mark(v) { Array.prototype.forEach.call(document.querySelectorAll('#vParts button'), function (el) { el.classList.toggle('on', +el.dataset.v === v); }); }
   function close() {
-    token++; free(); viewer.hidden = true; document.documentElement.style.overflow = '';
+    token++; free(); unframe(); viewer.hidden = true; document.documentElement.style.overflow = '';
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
   }
   $('#vX').addEventListener('click', close);
@@ -122,7 +146,7 @@
   $('#vBack').addEventListener('click', function () { if (api) api.back(); });
   addEventListener('keydown', function (e) {
     if (viewer.hidden) return;
-    if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') show(at + 1); else if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'Escape') close(); else if (frame) return; else if (e.key === 'ArrowRight') show(at + 1); else if (e.key === 'ArrowLeft') show(at - 1);
   });
 
   fetch(ver('work/jobs.json')).then(function (r) { return r.json(); }).then(function (list) {

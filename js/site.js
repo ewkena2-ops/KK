@@ -61,8 +61,10 @@
   function start3d() {
     if (start3d.done) return; start3d.done = true;
     var data = fetch(ver('rooms/colours.json')).then(function (r) { return r.json(); });
-    ['js/three.min.js', 'js/story_room.js', 'js/story_walk.js', 'js/story3d.js', 'js/rooms-live.js'].reduce(function (p, f) { return p.then(function () { return loadScript(f); }); }, Promise.resolve()).then(function () { return data; }).then(function (d) {
-      api = window.KKROOMS_LIVE.init(stage, { room: 'kitchen', data: d, onChange: sync, onUser: hideHint, base: BASE,
+    // (the lighter 3D's engine only when the live render does not run here)
+    var eng = null, engine = function () { if (!eng) eng = ['js/three.min.js', 'js/story_room.js', 'js/story_walk.js', 'js/story3d.js'].reduce(function (p, f) { return p.then(function () { return loadScript(f); }); }, Promise.resolve()); return eng; };
+    loadScript('js/rooms-live.js').then(function () { return data; }).then(function (d) {
+      api = window.KKROOMS_LIVE.init(stage, { room: 'kitchen', data: d, engine: engine, onChange: sync, onUser: hideHint, base: BASE,
         onFull: function (on) { if (lenis) { if (on) lenis.stop(); else lenis.start(); } } });
       buildSwatches(); sync(api.current());
       window.__rooms = api;
